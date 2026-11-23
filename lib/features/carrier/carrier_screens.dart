@@ -489,7 +489,7 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                   children: [
                     if (_result == null) ...[
                       const InfoBanner(
-                        'Không cần chọn ghế — nhà xe giữ chỗ theo số khách.',
+                        'Chọn số hành khách để xem các chuyến còn đủ chỗ.',
                         tone: Tone.brand,
                         icon: Icons.event_seat_outlined,
                       ),
@@ -563,16 +563,18 @@ class _ResultCard extends StatelessWidget {
     final p = item['pickup'] as Map, d = item['dropoff'] as Map;
     String dist(Map s) => s['roadDistanceMeters'] != null ? _km(s['roadDistanceMeters']) : '~${_km(s['distanceMeters'])}';
     final name = '${item['carrierName']}';
+    final availableSeats = item['availableSeats'] as int?;
+    final enoughSeats = availableSeats == null || availableSeats >= pax;
     return BrandCard(
       margin: const EdgeInsets.only(top: 12),
-      highlight: best ? Brand.lane : null,
-      onTap: () => Navigator.push(
+      highlight: best && enoughSeats ? Brand.lane : null,
+      onTap: enoughSeats ? () => Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) =>
               CarrierCheckoutScreen(runId: item['runId'] as int, pickup: p['runStopId'] as int, dropoff: d['runStopId'] as int, pax: pax),
         ),
-      ),
+      ) : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -599,10 +601,8 @@ class _ResultCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (best)
-                const StatusChip('Gần bạn nhất', tone: Tone.lane, dense: true)
-              else if (item['availabilityLabel'] != null)
-                StatusChip('${item['availabilityLabel']}', tone: Tone.success, dense: true),
+              if (item['availabilityLabel'] != null)
+                StatusChip('${item['availabilityLabel']}', tone: enoughSeats ? Tone.success : Tone.warning, dense: true),
             ],
           ),
           const SizedBox(height: 14),
@@ -757,6 +757,9 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
       // Lỗi mạng/5xx/409 có thể đã được tiếp nhận → giữ key để retry không tạo vé trùng.
       if (e.status >= 400 && e.status < 500 && e.status != 409) _key = CarrierApi.newIdempotencyKey();
       if (mounted) _toast(context, e.needsLogin ? 'Vui lòng đăng nhập tài khoản khách để đặt vé.' : e.message);
+      if (e.code == 'booking_insufficient_seats' || e.code == 'booking_sales_closed') {
+        await _requote();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -823,6 +826,8 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
     final dropoffs = _stops.where((s) => s['canDropoff'] == true && (s['sequence'] as int) > pickupSeq).toList();
     final name = '${_run!['carrierName']}';
     final fare = _quote?['totalAmount'] as num?;
+    final availableSeats = _quote?['availableSeats'] as int?;
+    final enoughSeats = availableSeats == null || availableSeats >= _pax;
     final payable = (_voucher?['payable'] as num?) ?? fare;
     final bookingLabel = _voucher?['payable'] == 0 ? 'Xác nhận vé 0đ' : 'Đặt vé & thanh toán';
     return Scaffold(
@@ -851,7 +856,7 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
                           ),
                         ),
                         if (_quote!['availabilityLabel'] != null)
-                          StatusChip('${_quote!['availabilityLabel']}', tone: Tone.success, dense: true),
+                          StatusChip('${_quote!['availabilityLabel']}', tone: enoughSeats ? Tone.success : Tone.warning, dense: true),
                       ],
                     ),
                   ),
@@ -859,7 +864,7 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
                   label: _busy ? 'Đang đặt...' : bookingLabel,
                   trailing: payable == null ? null : _vnd(payable),
                   loading: _busy,
-                  onPressed: _quote == null || _checkingVoucher ? null : _book,
+                  onPressed: _quote == null || _checkingVoucher || !enoughSeats ? null : _book,
                 ),
               ],
             ),
@@ -936,7 +941,7 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
           if (_quote?['platformVouchersAvailable'] == true)
             PlatformVoucherPicker(
               key: ValueKey('$_pickup/$_dropoff/$_pax'),
-              disabled: _busy,
+              disabled: _busy || !enoughSeats,
               preview: (code, id) => CarrierApi.voucherQuote(widget.runId, _pickup, _dropoff, _pax, code, id),
               onBusy: (busy) => setState(() => _checkingVoucher = busy),
               onChange: (value) => setState(() {

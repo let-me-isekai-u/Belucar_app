@@ -10,9 +10,10 @@ import '../../services/api_service.dart';
 import '../../services/customer_session.dart';
 
 class CarrierApiException implements Exception {
-  CarrierApiException(this.message, {this.status = 0});
+  CarrierApiException(this.message, {this.status = 0, this.code});
   final String message;
   final int status;
+  final String? code;
   bool get needsLogin => status == 401;
   @override
   String toString() => message;
@@ -59,7 +60,7 @@ class CarrierApi {
     }
     dynamic decoded;
     try {
-      decoded = r.body.isEmpty ? {} : jsonDecode(r.body);
+      decoded = r.bodyBytes.isEmpty ? {} : jsonDecode(utf8.decode(r.bodyBytes));
     } catch (_) {
       decoded = {};
     }
@@ -71,7 +72,8 @@ class CarrierApi {
           : r.statusCode == 404
           ? 'Chức năng xe limousine/xe khách chưa mở.'
           : 'Lỗi máy chủ (${r.statusCode}).';
-      throw CarrierApiException(msg, status: r.statusCode);
+      final code = decoded is Map ? decoded['code'] : null;
+      throw CarrierApiException(msg, status: r.statusCode, code: code is String ? code : null);
     }
     return decoded is Map && decoded.containsKey('data')
         ? decoded['data']
