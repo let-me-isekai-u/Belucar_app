@@ -174,6 +174,7 @@ class ApiService {
         body: jsonEncode({
           'ownerType': 1,
           'purpose': 'register',
+          'channel': 'sms',
           'email': email,
           'phone': phone,
         }),
@@ -239,10 +240,35 @@ class ApiService {
   // -----------------------------------------------------------
   // 5️⃣ UPDATE PROFILE (PUT – FORM-DATA)
   // -----------------------------------------------------------
+  static Future<String> requestEmailChangeCode({
+    required String accessToken,
+    required String email,
+  }) async {
+    final response = await customerHttp
+        .post(
+          Uri.parse('$_baseUrl/profile/email/verification'),
+          headers: {
+            'Authorization': 'Bearer $accessToken',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'email': email}),
+        )
+        .timeout(const Duration(seconds: 15));
+    final body = jsonDecode(utf8.decode(response.bodyBytes));
+    final id = body is Map ? body['challengeId'] : null;
+    if (response.statusCode == 200 && id is String && id.isNotEmpty) return id;
+    final message = body is Map ? body['message'] : null;
+    throw FormatException(
+      message is String ? message : 'Không gửi được mã SMS.',
+    );
+  }
+
   static Future<http.Response> updateProfile({
     required String accessToken,
     required String fullName,
     required String email,
+    String? challengeId,
+    String? otp,
     String? avatarFilePath, // optional
   }) async {
     final url = Uri.parse("$_baseUrl/customer-update-profile");
@@ -255,6 +281,10 @@ class ApiService {
 
       request.fields["fullName"] = fullName;
       request.fields["email"] = email;
+      if (challengeId != null && otp != null) {
+        request.fields["challengeId"] = challengeId;
+        request.fields["otp"] = otp;
+      }
 
       if (avatarFilePath != null) {
         request.files.add(
@@ -273,12 +303,12 @@ class ApiService {
   // 6️⃣ GỬI OTP QUÊN MẬT KHẨU
   // -----------------------------------------------------------
   static Future<http.Response> sendForgotPasswordOtp({
-    required String email,
+    required String phone,
   }) async {
     final url = Uri.parse("$_baseUrl/forgot-password");
 
     try {
-      final body = jsonEncode({"email": email});
+      final body = jsonEncode({"phone": phone});
 
       return await customerHttp.post(
         url,
@@ -294,7 +324,7 @@ class ApiService {
   // 7️⃣ RESET MẬT KHẨU BẰNG OTP
   // -----------------------------------------------------------
   static Future<http.Response> resetPassword({
-    required String email,
+    required String phone,
     required String challengeId,
     required String otp,
     required String newPassword,
@@ -303,7 +333,7 @@ class ApiService {
 
     try {
       final body = jsonEncode({
-        "email": email,
+        "phone": phone,
         "challengeId": challengeId,
         "otp": otp,
         "newPassword": newPassword,
@@ -587,21 +617,34 @@ class ApiService {
       accessToken,
       (token) => customerHttp.post(
         url,
-        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer $token'},
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
         body: jsonEncode({
-          'from': from.toJson(), 'to': to.toJson(), 'type': type,
-          'pickupTime': pickupTime, 'paymentMethod': paymentMethod, 'quantity': quantity,
+          'from': from.toJson(),
+          'to': to.toJson(),
+          'type': type,
+          'pickupTime': pickupTime,
+          'paymentMethod': paymentMethod,
+          'quantity': quantity,
         }),
       ),
     );
     return _voucherData(response);
   }
 
-  static Future<Map<String, dynamic>> voucherData(String accessToken, String path, {bool post = false}) async {
+  static Future<Map<String, dynamic>> voucherData(
+    String accessToken,
+    String path, {
+    bool post = false,
+  }) async {
     final url = Uri.parse('$apiOrigin/api/v2/ride/$path');
     final response = await _withCustomerSession(accessToken, (token) {
       final headers = {'Authorization': 'Bearer $token'};
-      return post ? customerHttp.post(url, headers: headers) : customerHttp.get(url, headers: headers);
+      return post
+          ? customerHttp.post(url, headers: headers)
+          : customerHttp.get(url, headers: headers);
     });
     return _voucherData(response);
   }
@@ -610,7 +653,8 @@ class ApiService {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw responseError(response, 'Không tải được ưu đãi.');
     }
-    return (responseJson(response)?['data'] as Map?)?.cast<String, dynamic>() ?? {};
+    return (responseJson(response)?['data'] as Map?)?.cast<String, dynamic>() ??
+        {};
   }
 
   static Future<http.Response> createRide({
@@ -643,7 +687,8 @@ class ApiService {
       "paymentMethod": paymentMethod,
       "content": content,
       "voucherCode": null,
-      if (platformVoucherQuote != null) "platformVoucherQuote": platformVoucherQuote,
+      if (platformVoucherQuote != null)
+        "platformVoucherQuote": platformVoucherQuote,
       "quantity": quantity,
     });
 

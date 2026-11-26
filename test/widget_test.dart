@@ -72,7 +72,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('registration requests an email code before submitting OTP', (tester) async {
+  testWidgets('registration requests an SMS code before submitting OTP', (tester) async {
     await tester.binding.setSurfaceSize(const Size(450, 1000));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
@@ -92,7 +92,7 @@ void main() {
       }
       requests.add((request.url.path, jsonDecode(payload) as Map<String, dynamic>));
       return http.StreamedResponse(
-        Stream.value(utf8.encode('{"challengeId":"$challengeId","expiresIn":600}')),
+        Stream.value(utf8.encode('{"challengeId":"$challengeId","expiresIn":180}')),
         200,
       );
     });
@@ -109,11 +109,12 @@ void main() {
       await tester.tap(find.text('GỬI MÃ XÁC MINH'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Xác minh email'), findsOneWidget);
+      expect(find.text('Xác minh số điện thoại'), findsOneWidget);
       expect(requests.single.$1, '/api/identity/challenges');
       expect(requests.single.$2, {
         'ownerType': 1,
         'purpose': 'register',
+        'channel': 'sms',
         'email': email,
         'phone': phone,
       });
@@ -126,7 +127,7 @@ void main() {
       expect(requests.last.$2, containsPair('challengeId', challengeId));
       expect(requests.last.$2, containsPair('otp', '012345'));
       expect(find.text('Mã xác minh không hợp lệ.'), findsOneWidget);
-      expect(find.text('Xác minh email'), findsOneWidget);
+      expect(find.text('Xác minh số điện thoại'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
     }, () => client);

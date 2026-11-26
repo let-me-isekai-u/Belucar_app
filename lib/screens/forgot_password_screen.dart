@@ -19,7 +19,7 @@ class ForgotPasswordScreen extends StatefulWidget {
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final _emailController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _codeController = TextEditingController();
   final _passwordController = TextEditingController();
   final _confirmController = TextEditingController();
@@ -31,10 +31,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   int _countdown = 0;
   Timer? _timer;
   String? _challengeId;
-  String? _challengeEmail;
+  String? _challengePhone;
 
   void _startCountdown() {
-    _countdown = 30;
+    _countdown = 60;
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_countdown == 0) {
@@ -56,28 +56,37 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _sendCode() async {
-    final email = _emailController.text.trim();
+    final phone = _phoneController.text.trim();
 
-    if (email.isEmpty || !email.contains('@')) {
-      _showSnack('Vui lòng nhập email hợp lệ');
+    if (!RegExp(r'^(?:0|84|\+84)[35789][0-9]{8}$').hasMatch(phone)) {
+      _showSnack('Vui lòng nhập số điện thoại di động hợp lệ');
       return;
     }
 
     setState(() => _isSendingCode = true);
 
     try {
-      final res = await ApiService.sendForgotPasswordOtp(email: email);
+      final res = await ApiService.sendForgotPasswordOtp(phone: phone);
       if (!mounted) return;
 
       final body = jsonDecode(utf8.decode(res.bodyBytes));
-      if (res.statusCode == 200 && body is Map && body['challengeId'] is String) {
+      if (res.statusCode == 200 &&
+          body is Map &&
+          body['challengeId'] is String) {
         _challengeId = body['challengeId'] as String;
-        _challengeEmail = email;
+        _challengePhone = phone;
         _codeController.clear();
-        _showSnack('Nếu email đã đăng ký, mã xác minh sẽ được gửi.', color: Colors.blue);
+        _showSnack(
+          'Nếu số đã đăng ký, mã xác minh sẽ được gửi qua SMS.',
+          color: Colors.blue,
+        );
         _startCountdown();
       } else {
-        _showSnack('Gửi mã thất bại');
+        _showSnack(
+          body is Map && body['message'] is String
+              ? body['message'] as String
+              : 'Gửi mã thất bại',
+        );
       }
     } catch (_) {
       if (mounted) _showSnack('Không gửi được mã. Vui lòng thử lại.');
@@ -88,10 +97,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Future<void> _resetPassword() async {
     if (!_formKey.currentState!.validate()) return;
-    final email = _emailController.text.trim();
+    final phone = _phoneController.text.trim();
     final challengeId = _challengeId;
-    if (challengeId == null || _challengeEmail != email) {
-      _showSnack('Vui lòng yêu cầu mã xác minh cho email này.');
+    if (challengeId == null || _challengePhone != phone) {
+      _showSnack('Vui lòng yêu cầu mã xác minh cho số điện thoại này.');
       return;
     }
 
@@ -99,7 +108,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     try {
       final res = await ApiService.resetPassword(
-        email: email,
+        phone: phone,
         challengeId: challengeId,
         otp: _codeController.text.trim(),
         newPassword: _passwordController.text.trim(),
@@ -118,7 +127,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         _showSnack(body['message'] ?? 'Đổi mật khẩu thất bại');
       }
     } catch (e) {
-      _showSnack('Lỗi kết nối: $e');
+      if (mounted) _showSnack('Không kết nối được máy chủ. Vui lòng thử lại.');
     } finally {
       if (mounted) setState(() => _isResetting = false);
     }
@@ -127,7 +136,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   @override
   void dispose() {
     _timer?.cancel();
-    _emailController.dispose();
+    _phoneController.dispose();
     _codeController.dispose();
     _passwordController.dispose();
     _confirmController.dispose();
@@ -140,10 +149,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
     return AccountScaffold(
       appBar: AppBar(
-        title: Text(
-          'Quên mật khẩu',
-          style: TextStyle(color: Brand.navy),
-        ),
+        title: Text('Quên mật khẩu', style: TextStyle(color: Brand.navy)),
         centerTitle: true,
         iconTheme: IconThemeData(color: Brand.navy),
       ),
@@ -174,38 +180,38 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 8),
               Text(
-                'Nhập email để nhận mã và đặt lại mật khẩu.',
-                style: TextStyle(
-                  color: Brand.inkMuted,
-                  height: 1.45,
-                ),
+                'Nhập số điện thoại đã đăng ký để nhận mã SMS.',
+                style: TextStyle(color: Brand.inkMuted, height: 1.45),
               ),
               const SizedBox(height: 18),
               const AccountInfoBanner(
-                text:
-                    'Có thể gửi lại mã sau 30 giây.',
+                text: 'Mã có hiệu lực 3 phút. Không còn dùng số đã đăng ký? Gọi 0964 986 902 để được hỗ trợ.',
               ),
               const SizedBox(height: 18),
               AccountSectionCard(
-                title: 'Xác thực email',
-                icon: Icons.mark_email_unread_outlined,
+                title: 'Xác thực số điện thoại',
+                icon: Icons.sms_outlined,
                 child: Column(
                   children: [
                     TextFormField(
-                      controller: _emailController,
-                      keyboardType: TextInputType.emailAddress,
+                      controller: _phoneController,
+                      keyboardType: TextInputType.phone,
                       style: const TextStyle(color: Brand.ink),
                       decoration: accountInputDecoration(
                         context,
-                        label: 'Email',
-                        hint: 'Nhập email đăng ký',
-                        icon: Icons.email_outlined,
+                        label: 'Số điện thoại',
+                        hint: 'Nhập số điện thoại đã đăng ký',
+                        icon: Icons.phone_outlined,
                       ),
                       validator: (v) {
                         if (v == null || v.isEmpty) {
-                          return 'Vui lòng nhập email';
+                          return 'Vui lòng nhập số điện thoại';
                         }
-                        if (!v.contains('@')) return 'Email không hợp lệ';
+                        if (!RegExp(
+                          r'^(?:0|84|\+84)[35789][0-9]{8}$',
+                        ).hasMatch(v.trim())) {
+                          return 'Số điện thoại không hợp lệ';
+                        }
                         return null;
                       },
                     ),
@@ -215,6 +221,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         Expanded(
                           child: TextFormField(
                             controller: _codeController,
+                            keyboardType: TextInputType.number,
+                            autofillHints: const [AutofillHints.oneTimeCode],
                             style: const TextStyle(color: Brand.ink),
                             decoration: accountInputDecoration(
                               context,
@@ -223,8 +231,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                               icon: Icons.lock_clock_outlined,
                             ),
                             validator: (v) {
-                              if (v == null || v.isEmpty) {
-                                return 'Nhập mã xác thực';
+                              if (!RegExp(
+                                r'^[0-9]{6}$',
+                              ).hasMatch(v?.trim() ?? '')) {
+                                return 'Nhập mã SMS gồm 6 chữ số';
                               }
                               return null;
                             },
@@ -234,7 +244,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         SizedBox(
                           height: 56,
                           child: ElevatedButton(
-                            onPressed: (_isSendingCode || _isResetting || _countdown > 0)
+                            onPressed:
+                                (_isSendingCode ||
+                                    _isResetting ||
+                                    _countdown > 0)
                                 ? null
                                 : _sendCode,
                             style: ElevatedButton.styleFrom(
@@ -291,7 +304,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                     ),
                     const Padding(
                       padding: EdgeInsets.only(top: 6),
-                      child: Text(newPasswordHint, style: TextStyle(color: Brand.inkMuted)),
+                      child: Text(
+                        newPasswordHint,
+                        style: TextStyle(color: Brand.inkMuted),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     TextFormField(
@@ -330,7 +346,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
-                  onPressed: _isResetting || _isSendingCode ? null : _resetPassword,
+                  onPressed: _isResetting || _isSendingCode
+                      ? null
+                      : _resetPassword,
                   style: ElevatedButton.styleFrom(
                     minimumSize: const Size(double.infinity, 56),
                   ),

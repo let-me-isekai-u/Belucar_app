@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/api_service.dart';
+import '../widgets/email_change_sms_dialog.dart';
 import 'account_ui.dart';
 import '../ui/ui.dart';
 
@@ -60,9 +61,21 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
   Future<void> _saveProfile() async {
     setState(() => _isSaving = true);
+    try {
+      await _submitProfile();
+    } on FormatException catch (error) {
+      if (mounted) _showSnack(error.message);
+    } catch (_) {
+      if (mounted) _showSnack('Không cập nhật được hồ sơ. Vui lòng thử lại.');
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
 
+  Future<void> _submitProfile() async {
     final prefs = await SharedPreferences.getInstance();
     final accessToken = prefs.getString('accessToken');
+    if (!mounted) return;
 
     if (accessToken == null) {
       if (mounted) {
@@ -72,18 +85,38 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
       return;
     }
 
+    final email = emailController.text.trim();
+    final changedEmail =
+        email.toLowerCase() != widget.email.trim().toLowerCase();
+    String? challengeId;
+    String? otp;
+    if (changedEmail) {
+      challengeId = await ApiService.requestEmailChangeCode(
+        accessToken: accessToken,
+        email: email,
+      );
+      if (!mounted) return;
+      otp = await showEmailChangeSmsDialog(context);
+      if (!mounted || otp == null) return;
+    }
+
     final res = await ApiService.updateProfile(
       accessToken: accessToken,
       fullName: nameController.text.trim(),
-      email: emailController.text.trim(),
+      email: email,
+      challengeId: challengeId,
+      otp: otp,
       avatarFilePath: _avatar?.path,
     );
 
     if (!mounted) return;
-    setState(() => _isSaving = false);
 
     if (res.statusCode == 200) {
-      _showSnack('Cập nhật thành công!');
+      _showSnack(
+        changedEmail
+            ? 'Đã đổi email. Vui lòng đăng nhập lại.'
+            : 'Cập nhật thành công!',
+      );
       Navigator.pop(context, true);
     } else {
       try {
@@ -105,10 +138,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
 
     return AccountScaffold(
       appBar: AppBar(
-        title: Text(
-          'Cập nhật thông tin',
-          style: TextStyle(color: Brand.navy),
-        ),
+        title: Text('Cập nhật thông tin', style: TextStyle(color: Brand.navy)),
         centerTitle: true,
         iconTheme: IconThemeData(color: Brand.navy),
       ),
@@ -124,10 +154,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
             const SizedBox(height: 8),
             Text(
               'Tên, email và ảnh đại diện.',
-              style: TextStyle(
-                color: Brand.inkMuted,
-                height: 1.45,
-              ),
+              style: TextStyle(color: Brand.inkMuted, height: 1.45),
             ),
             const SizedBox(height: 18),
             AccountSectionCard(
@@ -143,10 +170,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                         height: 118,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Brand.navy,
-                            width: 2,
-                          ),
+                          border: Border.all(color: Brand.navy, width: 2),
                           image: _avatar != null
                               ? DecorationImage(
                                   image: FileImage(File(_avatar!.path)),
