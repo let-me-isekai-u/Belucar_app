@@ -41,7 +41,36 @@ class Brand {
   static const Color info = Color(0xFF1D5FD1);
   static const Color info50 = Color(0xFFEEF6FF);
 
+  /// Màu phụ trợ thay cho mã màu rời trong màn hình.
+  static const Color handle = Color(0xFFD3D7E3);
+  static const Color dangerLine = Color(0xFFF3C2C2);
+  static const Color mapPin = Color(0xFFE53935);
+
   static const String font = 'BeVietnamPro';
+
+  // Khoảng cách theo lưới 4pt.
+  static const double s4 = 4;
+  static const double s8 = 8;
+  static const double s12 = 12;
+  static const double s16 = 16;
+  static const double s20 = 20;
+  static const double s24 = 24;
+  static const double s32 = 32;
+
+  // Bo góc.
+  static const double radiusSm = 12;
+  static const double radiusMd = 16;
+  static const double radiusLg = 20;
+  static const double radiusXl = 28;
+
+  /// Vùng chạm tối thiểu (Material/Apple HIG ~44–48pt).
+  static const double minTap = 48;
+
+  /// Độ rộng tối đa của nội dung form/thẻ trên tablet và màn ngang.
+  static const double contentMaxWidth = 600;
+
+  /// Cỡ chữ nhỏ nhất dùng cho nội dung đọc được (nhãn phụ, thời gian).
+  static const double minReadable = 12;
 
   static const List<BoxShadow> cardShadow = [
     BoxShadow(color: Color(0x0A041565), blurRadius: 2, offset: Offset(0, 1)),
@@ -115,6 +144,7 @@ class Brand {
 
     return base.copyWith(
       textTheme: text,
+      materialTapTargetSize: MaterialTapTargetSize.padded,
       scaffoldBackgroundColor: canvas,
       splashFactory: InkSparkle.splashFactory,
       dividerTheme: const DividerThemeData(color: lineSoft, thickness: 1, space: 1),

@@ -381,7 +381,11 @@ class _HomeViewState extends State<HomeView> {
                       Container(
                         width: 48,
                         height: 48,
-                        decoration: BoxDecoration(color: Brand.b50, borderRadius: BorderRadius.circular(14)),
+                        decoration: BoxDecoration(
+                          color: Brand.surface,
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(color: Brand.line),
+                        ),
                         alignment: Alignment.center,
                         child: const BrandMark(size: 22),
                       ),
@@ -423,7 +427,7 @@ class _HomeViewState extends State<HomeView> {
                       child: OutlinedButton(
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Brand.danger,
-                          side: const BorderSide(color: Color(0xFFF3C2C2), width: 1.5),
+                          side: const BorderSide(color: Brand.dangerLine, width: 1.5),
                           minimumSize: const Size.fromHeight(50),
                         ),
                         onPressed: isCancelling
@@ -535,7 +539,7 @@ class _HomeViewState extends State<HomeView> {
                       child: const Icon(
                         Icons.location_on_rounded,
                         size: 46,
-                        color: Color(0xFFE53935),
+                        color: Brand.mapPin,
                       ),
                     ),
                   ]),
@@ -638,7 +642,7 @@ class _GreetingPill extends StatelessWidget {
     final avatar = homeProvider.avatarUrl;
     final hasAvatar = avatar != null && avatar.isNotEmpty;
     return Container(
-      height: 48,
+      constraints: const BoxConstraints(minHeight: 48),
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), boxShadow: Brand.floatShadow, color: Colors.white),
       child: Material(
         type: MaterialType.transparency,
@@ -658,8 +662,8 @@ class _GreetingPill extends StatelessWidget {
               ),
               const SizedBox(width: 10),
               Expanded(
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_greeting, style: const TextStyle(fontSize: 11, color: Brand.inkMuted, fontWeight: FontWeight.w600, height: 1.2)),
+                child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(_greeting, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: Brand.minReadable, color: Brand.inkMuted, fontWeight: FontWeight.w600, height: 1.2)),
                   Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -684,7 +688,7 @@ class _WalletPill extends StatelessWidget {
     return Tooltip(
       message: 'Nạp tiền vào ví',
       child: Container(
-        height: 48,
+        constraints: const BoxConstraints(minHeight: 48),
         decoration: BoxDecoration(color: Brand.navy, borderRadius: BorderRadius.circular(999), boxShadow: Brand.ctaShadow),
         child: Material(
           type: MaterialType.transparency,
@@ -867,25 +871,29 @@ class _ServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fg = primary ? Colors.white : Brand.navy;
-    return Material(
+    return Semantics(
+      button: true,
+      child: Material(
       color: primary ? Brand.navy : Brand.b50,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         borderRadius: BorderRadius.circular(18),
         onTap: onTap,
-        child: SizedBox(
-          height: 96,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 96),
           child: Padding(
             padding: const EdgeInsets.all(12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+            child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Icon(icon, color: primary ? Brand.lane : Brand.navy, size: 28),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 14)),
-                Text(subtitle, style: TextStyle(color: primary ? Brand.b200 : Brand.b500, fontSize: 11, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 8),
+                Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 14)),
+                Text(subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: primary ? Brand.b200 : Brand.b500, fontSize: Brand.minReadable, fontWeight: FontWeight.w500)),
               ]),
             ]),
           ),
         ),
+      ),
       ),
     );
   }
@@ -899,7 +907,9 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return InkWell(
+    return Semantics(
+      button: true,
+      child: InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
       child: Padding(
@@ -913,6 +923,7 @@ class _QuickAction extends StatelessWidget {
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
         ]),
+      ),
       ),
     );
   }
@@ -929,12 +940,15 @@ class _BottomNav extends StatelessWidget {
     Widget item(int? index, IconData icon, IconData active, String label, VoidCallback onTap) {
       final selected = index != null && index == selectedIndex;
       return Expanded(
-        child: InkWell(
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(28),
-          child: SizedBox(
-            height: 58,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 58),
+            child: Column(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
               AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
@@ -946,12 +960,13 @@ class _BottomNav extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11,
+                    fontSize: 11.5,
                     fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     color: selected ? Brand.navy : Brand.inkMuted,
                   )),
             ]),
           ),
+        ),
         ),
       );
     }

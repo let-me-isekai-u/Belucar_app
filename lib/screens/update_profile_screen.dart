@@ -161,7 +161,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
               title: 'Ảnh đại diện',
               icon: Icons.photo_camera_back_outlined,
               child: Center(
-                child: GestureDetector(
+                child: Semantics(button: true, label: 'Đổi ảnh đại diện', child: GestureDetector(
                   onTap: _pickAvatar,
                   child: Stack(
                     children: [
@@ -215,7 +215,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                       ),
                     ],
                   ),
-                ),
+                )),
               ),
             ),
             const SizedBox(height: 16),

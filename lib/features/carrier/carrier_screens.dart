@@ -250,7 +250,7 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
             children: [
               Text(
                 top,
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: sel ? Brand.navy : Brand.inkMuted),
+                style: TextStyle(fontSize: Brand.minReadable, fontWeight: FontWeight.w600, color: sel ? Brand.navy : Brand.inkMuted),
               ),
               Text(
                 '${weekday(d)}, ${DateFormat('dd/MM').format(d)}',
@@ -314,6 +314,9 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                               children: [
                                 for (final (value, label) in const [('LIMOUSINE', 'Xe limousine'), ('COACH', 'Xe khách')])
                                   Expanded(
+                                    child: Semantics(
+                                    button: true,
+                                    selected: _category == value,
                                     child: GestureDetector(
                                       onTap: () => setState(() {
                                         _category = value;
@@ -321,7 +324,7 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                                       }),
                                       child: AnimatedContainer(
                                         duration: const Duration(milliseconds: 180),
-                                        height: 40,
+                                        height: 44,
                                         alignment: Alignment.center,
                                         decoration: BoxDecoration(
                                           color: _category == value ? Colors.white : Colors.transparent,
@@ -335,6 +338,7 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                                           ),
                                         ),
                                       ),
+                                    ),
                                     ),
                                   ),
                               ],
@@ -443,7 +447,7 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                                           children: [
                                             const Text(
                                               'Ngày đi',
-                                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Brand.navy),
+                                              style: TextStyle(fontSize: Brand.minReadable, fontWeight: FontWeight.w600, color: Brand.navy),
                                             ),
                                             Text(
                                               DateFormat('dd/MM').format(_date),
@@ -648,7 +652,7 @@ class _ResultCard extends StatelessWidget {
                     _vnd(item['totalPrice']),
                     style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Brand.navy),
                   ),
-                  Text('${_vnd(item['unitPrice'])}/người', style: const TextStyle(fontSize: 11, color: Brand.inkMuted)),
+                  Text('${_vnd(item['unitPrice'])}/người', style: const TextStyle(fontSize: Brand.minReadable, color: Brand.inkMuted)),
                 ],
               ),
             ],
@@ -985,8 +989,10 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
             decoration: const InputDecoration(labelText: 'Ghi chú cho nhà xe', prefixIcon: Icon(Icons.edit_note_rounded)),
           ),
           const SizedBox(height: 16),
-          const TripInsuranceOption(),
-          const SizedBox(height: 16),
+          if (kShowTripInsurance) ...[
+            const TripInsuranceOption(),
+            const SizedBox(height: 16),
+          ],
           if (_error != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -1391,7 +1397,7 @@ class _CarrierTicketScreenState extends State<CarrierTicketScreen> {
                     child: OutlinedButton(
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Brand.danger,
-                        side: const BorderSide(color: Color(0xFFF3C2C2), width: 1.5),
+                        side: const BorderSide(color: Brand.dangerLine, width: 1.5),
                         minimumSize: const Size(64, 52),
                       ),
                       onPressed: _cancel,
@@ -1535,8 +1541,8 @@ class _TrackingView extends StatelessWidget {
                   right: 10,
                   top: 10,
                   child: Container(
-                    height: 42,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    constraints: const BoxConstraints(minHeight: 42),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(color: Brand.navy, borderRadius: BorderRadius.circular(999), boxShadow: Brand.ctaShadow),
                     child: Row(
                       children: [
@@ -1573,7 +1579,7 @@ class _TrackingView extends StatelessWidget {
                               : signal == 'STALE'
                               ? 'Mất tín hiệu'
                               : 'Chưa có GPS',
-                          style: const TextStyle(color: Brand.b200, fontSize: 11, fontWeight: FontWeight.w600),
+                          style: const TextStyle(color: Brand.b200, fontSize: Brand.minReadable, fontWeight: FontWeight.w600),
                         ),
                       ],
                     ),
@@ -1609,7 +1615,7 @@ class _TrackingView extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: 6),
                 child: Text(
                   'Giờ dự kiến chưa tính kẹt xe.',
-                  style: TextStyle(fontSize: 11, color: Brand.inkMuted),
+                  style: TextStyle(fontSize: Brand.minReadable, color: Brand.inkMuted),
                 ),
               ),
             ],

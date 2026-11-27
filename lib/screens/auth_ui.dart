@@ -25,7 +25,7 @@ class AuthScaffold extends StatelessWidget {
             height: bandHeight,
             child: const ColoredBox(color: Brand.navy),
           ),
-          SafeArea(child: child),
+          SafeArea(child: ContentWidth(child: child)),
         ],
       ),
     ),

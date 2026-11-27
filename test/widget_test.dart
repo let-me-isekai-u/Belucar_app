@@ -17,6 +17,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Đông Dương'), findsOneWidget);
+    expect(
+      find.image(const AssetImage('lib/assets/icons/dong_duong_logo.png')),
+      findsOneWidget,
+    );
     expect(find.text('Số điện thoại'), findsOneWidget);
     expect(find.text('Mật khẩu'), findsOneWidget);
     expect(find.text('Quên mật khẩu?'), findsOneWidget);

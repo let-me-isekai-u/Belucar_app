@@ -391,13 +391,13 @@ class _ChatScreenViewState extends State<_ChatScreenView>
                   border: isSystem
                       ? Border.all(color: Brand.lane300)
                       : (!isMe
-                      ? Border.all(color: Colors.grey.shade100)
+                      ? Border.all(color: Brand.line)
                       : null),
                 ),
                 child: Text(
                   msg.content,
                   style: TextStyle(
-                    color: isMe ? Colors.white : Colors.black87,
+                    color: isMe ? Colors.white : Brand.ink,
                     fontSize: 14.5,
                     height: 1.4,
                   ),
@@ -409,8 +409,8 @@ class _ChatScreenViewState extends State<_ChatScreenView>
                   child: Text(
                     _formatTime(msg.createdAt),
                     style: const TextStyle(
-                      fontSize: 10.5,
-                      color: Colors.black38,
+                      fontSize: Brand.minReadable,
+                      color: Brand.inkSubtle,
                     ),
                   ),
                 ),
@@ -441,8 +441,8 @@ class _ChatScreenViewState extends State<_ChatScreenView>
       headerIcon  = Icons.receipt_long_outlined;
       title       = isCreate ? 'Đơn đã được tạo' : 'Đơn đã được cập nhật';
     } else if (isCancelled) {
-      headerBg    = const Color(0xFFC62828);
-      borderColor = Colors.red.shade200;
+      headerBg    = Brand.danger;
+      borderColor = Brand.dangerLine;
       iconColor   = Colors.white;
       headerIcon  = Icons.cancel_outlined;
       title       = 'Đơn đã bị huỷ';
@@ -453,8 +453,8 @@ class _ChatScreenViewState extends State<_ChatScreenView>
       headerIcon  = Icons.add_circle_outline_rounded;
       title       = 'Đơn đã được tạo';
     } else {
-      headerBg    = const Color(0xFF1565C0);
-      borderColor = Colors.blue.shade200;
+      headerBg    = Brand.info;
+      borderColor = Brand.b200;
       iconColor   = Colors.white;
       headerIcon  = Icons.sync_rounded;
       title       = 'Đơn đã được cập nhật';
@@ -512,7 +512,7 @@ class _ChatScreenViewState extends State<_ChatScreenView>
                     Text(
                       _formatTime(msg.createdAt),
                       style: TextStyle(
-                        fontSize: 11,
+                        fontSize: Brand.minReadable,
                         color: iconColor.withOpacity(0.75),
                       ),
                     ),
@@ -581,7 +581,7 @@ class _ChatScreenViewState extends State<_ChatScreenView>
                             'Trạng thái  ',
                             style: TextStyle(
                               fontSize: 12.5,
-                              color: Colors.black54,
+                              color: Brand.inkMuted,
                             ),
                           ),
                           _buildStatusBadge(ride.status),
@@ -667,8 +667,8 @@ class _ChatScreenViewState extends State<_ChatScreenView>
                       child: Text(
                         _formatFullTime(msg.createdAt),
                         style: const TextStyle(
-                          fontSize: 10.5,
-                          color: Colors.black38,
+                          fontSize: Brand.minReadable,
+                          color: Brand.inkSubtle,
                         ),
                       ),
                     ),
@@ -697,7 +697,7 @@ class _ChatScreenViewState extends State<_ChatScreenView>
               label,
               style: const TextStyle(
                 fontSize: 12.5,
-                color: Colors.black54,
+                color: Brand.inkMuted,
               ),
             ),
           ),
@@ -706,7 +706,7 @@ class _ChatScreenViewState extends State<_ChatScreenView>
               value,
               style: TextStyle(
                 fontSize: 13,
-                color: highlight ? beluDarkGreen : Colors.black87,
+                color: highlight ? beluDarkGreen : Brand.ink,
                 fontWeight:
                 highlight ? FontWeight.bold : FontWeight.normal,
               ),
@@ -724,28 +724,28 @@ class _ChatScreenViewState extends State<_ChatScreenView>
 
     switch (status) {
       case 1:
-        bg = Colors.blue.shade50;
-        fg = Colors.blue.shade700;
+        bg = Brand.info50;
+        fg = Brand.info;
         break;
       case 2:
-        bg = Colors.orange.shade50;
-        fg = Colors.orange.shade700;
+        bg = Brand.warning50;
+        fg = Brand.warning;
         break;
       case 3:
         bg = Brand.b50;
         fg = Brand.b600;
         break;
       case 4:
-        bg = Colors.green.shade50;
-        fg = Colors.green.shade700;
+        bg = Brand.success50;
+        fg = Brand.success;
         break;
       case 5:
-        bg = Colors.red.shade50;
-        fg = Colors.red.shade700;
+        bg = Brand.danger50;
+        fg = Brand.danger;
         break;
       default:
-        bg = Colors.grey.shade100;
-        fg = Colors.grey.shade600;
+        bg = Brand.canvas;
+        fg = Brand.inkMuted;
     }
 
     return Container(
@@ -800,12 +800,12 @@ class _ChatScreenViewState extends State<_ChatScreenView>
               decoration: BoxDecoration(
                 color: _inputFocused
                     ? Colors.white
-                    : Colors.grey.shade100,
+                    : Brand.canvas,
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(
                   color: _inputFocused
                       ? beluMediumGreen
-                      : Colors.grey.shade200,
+                      : Brand.line,
                   width: _inputFocused ? 1.5 : 1,
                 ),
                 boxShadow: _inputFocused
@@ -837,7 +837,7 @@ class _ChatScreenViewState extends State<_ChatScreenView>
                       ? 'Đang gửi...'
                       : 'Nhập tin nhắn...',
                   hintStyle: const TextStyle(
-                      color: Colors.black38, fontSize: 14.5),
+                      color: Brand.inkSubtle, fontSize: 14.5),
                   border: InputBorder.none,
                   isDense: true,
                 ),
@@ -860,7 +860,7 @@ class _ChatScreenViewState extends State<_ChatScreenView>
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              color: disabled ? Colors.grey.shade300 : null,
+              color: disabled ? Brand.b200 : null,
               boxShadow: disabled
                   ? []
                   : [
@@ -982,7 +982,7 @@ class _EmptyState extends StatelessWidget {
             Text(
               subtitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 14, color: Colors.black45),
+              style: const TextStyle(fontSize: 14, color: Brand.inkMuted),
             ),
           ],
         ),
@@ -1009,18 +1009,18 @@ class _ErrorState extends StatelessWidget {
               width: 72,
               height: 72,
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: Brand.danger50,
                 shape: BoxShape.circle,
               ),
               child: Icon(Icons.wifi_off_rounded,
-                  size: 34, color: Colors.red.shade400),
+                  size: 34, color: Brand.danger),
             ),
             const SizedBox(height: 18),
             Text(
               message,
               textAlign: TextAlign.center,
               style:
-              const TextStyle(fontSize: 14.5, color: Colors.black87),
+              const TextStyle(fontSize: 14.5, color: Brand.ink),
             ),
             const SizedBox(height: 18),
             TextButton.icon(
@@ -1117,7 +1117,7 @@ class _LoadingOlderBanner extends StatelessWidget {
           SizedBox(width: 8),
           Text(
             'Đang tải tin nhắn cũ...',
-            style: TextStyle(fontSize: 12, color: Colors.black45),
+            style: TextStyle(fontSize: 12, color: Brand.inkMuted),
           ),
         ],
       ),

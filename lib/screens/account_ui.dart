@@ -15,7 +15,7 @@ class AccountScaffold extends StatelessWidget {
     return Scaffold(
       backgroundColor: Brand.canvas,
       appBar: appBar,
-      body: SafeArea(top: appBar == null, child: body),
+      body: SafeArea(top: appBar == null, child: ContentWidth(child: body)),
     );
   }
 }

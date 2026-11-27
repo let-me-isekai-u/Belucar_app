@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../ui/brand.dart';
+
+/// Đường đứt nét dọc (giữ để tương thích). Màu mặc định theo token thương hiệu.
 class DashedLineVertical extends StatelessWidget {
   final double height;
   final Color color;
@@ -9,7 +12,7 @@ class DashedLineVertical extends StatelessWidget {
   const DashedLineVertical({
     super.key,
     required this.height,
-    this.color = Colors.grey,
+    this.color = Brand.b300,
     this.dashHeight = 4,
     this.dashSpace = 4,
   });

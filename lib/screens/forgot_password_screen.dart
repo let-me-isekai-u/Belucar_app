@@ -46,10 +46,10 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     });
   }
 
-  void _showSnack(String message, {Color color = Colors.red}) {
+  void _showSnack(String message, {Color color = Brand.danger}) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message, style: const TextStyle(color: Brand.ink)),
+        content: Text(message, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
         backgroundColor: color,
       ),
     );
@@ -78,7 +78,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         _codeController.clear();
         _showSnack(
           'Nếu số đã đăng ký, mã xác minh sẽ được gửi qua SMS.',
-          color: Colors.blue,
+          color: Brand.info,
         );
         _startCountdown();
       } else {
@@ -117,7 +117,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       if (!mounted) return;
 
       if (res.statusCode == 200) {
-        _showSnack('Đổi mật khẩu thành công!', color: Colors.green);
+        _showSnack('Đổi mật khẩu thành công!', color: Brand.success);
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (_) => const LoginScreen()),

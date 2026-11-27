@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../ui/ui.dart';
 
+/// Owner yêu cầu tạm ẩn "Bảo hiểm chuyến đi" ở xe ghép, xe khách và limousine.
+/// Module được giữ nguyên; đặt `true` để hiển thị lại. Tuỳ chọn này chỉ là trạng thái
+/// cục bộ, không gửi vào payload đặt xe và không ảnh hưởng tổng tiền.
+const bool kShowTripInsurance = false;
+
 class TripInsuranceOption extends StatefulWidget {
   const TripInsuranceOption({super.key});
 

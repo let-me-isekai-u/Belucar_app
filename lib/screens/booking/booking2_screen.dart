@@ -197,12 +197,12 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     final isSelected = model.selectedRideType == option.value;
 
     return Expanded(
-      child: GestureDetector(
-        onTap: () => model.setSelectedRideType(option.value),
+      child: Semantics(
+        button: true,
+        selected: isSelected,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(22),
             color: isSelected ? Brand.b50 : Colors.white,
@@ -213,7 +213,14 @@ class _Booking2ScreenState extends State<Booking2Screen> {
               width: isSelected ? 1.6 : 1,
             ),
           ),
-          child: Column(
+          child: Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: () => model.setSelectedRideType(option.value),
+            child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               AnimatedContainer(
@@ -239,6 +246,8 @@ class _Booking2ScreenState extends State<Booking2Screen> {
               const SizedBox(height: 10),
               Text(
                 option.label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: Brand.ink,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
@@ -246,6 +255,9 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                 ),
               ),
             ],
+          ),
+            ),
+            ),
           ),
         ),
       ),
@@ -386,7 +398,9 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     required DateTime? date,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      child: GestureDetector(
       onTap: onTap,
       child: AbsorbPointer(
         child: TextField(
@@ -402,12 +416,15 @@ class _Booking2ScreenState extends State<Booking2Screen> {
           ).copyWith(floatingLabelBehavior: FloatingLabelBehavior.always),
         ),
       ),
+      ),
     );
   }
 
   Widget _timeField({required BookingModel model}) {
 
-    return GestureDetector(
+    return Semantics(
+      button: true,
+      child: GestureDetector(
       onTap: () async {
         int selectedHour = model.goTime?.hour ?? TimeOfDay.now().hour;
         int selectedMinute = model.goTime?.minute ?? TimeOfDay.now().minute;
@@ -594,6 +611,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
             icon: Icons.access_time_rounded,
           ).copyWith(floatingLabelBehavior: FloatingLabelBehavior.always),
         ),
+      ),
       ),
     );
   }
@@ -916,12 +934,8 @@ class _Booking2ScreenState extends State<Booking2Screen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          'Đặt xe',
-          style: TextStyle(color: Brand.navy),
-        ),
+        title: const Text('Đặt xe'),
         centerTitle: true,
-        iconTheme: IconThemeData(color: Brand.navy),
       ),
       body: BookingKeyboardDismissArea(
         child: BookingFlowBackground(
@@ -1002,8 +1016,10 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                   ),
                 ),
                 const SizedBox(height: 18),
-                const TripInsuranceOption(),
-                const SizedBox(height: 18),
+                if (kShowTripInsurance) ...[
+                  const TripInsuranceOption(),
+                  const SizedBox(height: 18),
+                ],
                 BookingSectionCard(
                   title: 'Phương thức thanh toán',
                   icon: _getPaymentMethodIcon(model.paymentMethod),
@@ -1042,6 +1058,8 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                       }),
                     ),
                   ),
+                if (model.routePreview?.platformVouchersAvailable == true)
+                  const SizedBox(height: 18),
                 BookingSectionCard(
                   title: 'Chi tiết giá',
                   icon: Icons.receipt_long_outlined,
@@ -1099,8 +1117,8 @@ class _Booking2ScreenState extends State<Booking2Screen> {
           decoration: BoxDecoration(
             color: Colors.white,
           ),
-          child: SizedBox(
-            height: 60,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 60),
             child: Row(
               children: [
                 Expanded(
@@ -1117,16 +1135,19 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        payable != null
-                            ? formatCurrency(payable.toDouble())
-                            : '--',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Brand.navy,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w900,
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          payable != null
+                              ? formatCurrency(payable.toDouble())
+                              : '--',
+                          maxLines: 1,
+                          style: const TextStyle(
+                            color: Brand.navy,
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                          ),
                         ),
                       ),
                     ],

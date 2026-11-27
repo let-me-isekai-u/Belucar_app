@@ -9,7 +9,7 @@ class BookingFlowBackground extends StatelessWidget {
   const BookingFlowBackground({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) => ColoredBox(color: Brand.canvas, child: SafeArea(child: child));
+  Widget build(BuildContext context) => ColoredBox(color: Brand.canvas, child: SafeArea(child: ContentWidth(child: child)));
 }
 
 class BookingKeyboardDismissArea extends StatelessWidget {
@@ -49,7 +49,7 @@ class BookingBottomActionBar extends StatelessWidget {
           color: Brand.surface,
           boxShadow: [BoxShadow(color: Color(0x14041565), blurRadius: 20, offset: Offset(0, -4))],
         ),
-        child: SafeArea(top: false, child: child),
+        child: SafeArea(top: false, child: ContentWidth(child: child)),
       ),
     );
   }

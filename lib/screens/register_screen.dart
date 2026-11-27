@@ -428,7 +428,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                                 ),
                                 Expanded(
-                                  child: GestureDetector(
+                                  child: Semantics(link: true, child: GestureDetector(
                                     onTap: () => Navigator.push(
                                       context,
                                       MaterialPageRoute(
@@ -456,7 +456,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         ],
                                       ),
                                     ),
-                                  ),
+                                  )),
                                 ),
                               ],
                             ),
@@ -532,7 +532,7 @@ class _AvatarPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return Semantics(button: true, label: 'Chọn ảnh đại diện', child: GestureDetector(
       onTap: onTap,
       child: SizedBox(
         width: 64,
@@ -581,6 +581,6 @@ class _AvatarPicker extends StatelessWidget {
           ],
         ),
       ),
-    );
+    ));
   }
 }

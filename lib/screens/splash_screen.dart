@@ -53,6 +53,8 @@ class _SplashScreenState extends State<SplashScreen> {
       if (!mounted || _videoFailed) return;
       await _video.setVolume(0);
       await _video.setLooping(false);
+      // The asset ends at the Dong Duong logo, before the next scene.
+      await _video.setPlaybackSpeed(1.5);
       if (!mounted || _videoFailed) return;
       setState(() {});
       await _video.play();

@@ -64,9 +64,9 @@ class OrderDetailScreen extends StatelessWidget {
   }
 
   Color _statusColor(int status) {
-    if (status == 1 || status == 2 || status == 3) return Colors.blue;
-    if (status == 4) return Colors.green;
-    return Colors.red;
+    if (status == 1 || status == 2 || status == 3) return Brand.info;
+    if (status == 4) return Brand.success;
+    return Brand.danger;
   }
 
   String? _buildAvatarUrl(String? avatar) {
@@ -95,16 +95,15 @@ class OrderDetailScreen extends StatelessWidget {
         future: _fetchTripDetail(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingState(message: 'Đang tải chi tiết chuyến đi...');
           }
 
           if (snapshot.hasError) {
             return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  "Lỗi tải chi tiết chuyến đi:\n${snapshot.error.toString()}",
-                  style: const TextStyle(color: Colors.red),
+              child: SingleChildScrollView(
+                child: ErrorState(
+                  title: 'Không tải được chi tiết chuyến đi',
+                  message: snapshot.error.toString(),
                 ),
               ),
             );
@@ -307,9 +306,9 @@ class OrderDetailScreen extends StatelessWidget {
           children: [
             Column(
               children: [
-                const Icon(Icons.circle, color: Colors.green, size: 18),
+                const Icon(Icons.circle, color: Brand.success, size: 18),
                 DashedLineVertical(height: 40, color: Brand.navy),
-                const Icon(Icons.location_on, color: Colors.red, size: 18),
+                const Icon(Icons.location_on, color: Brand.danger, size: 18),
               ],
             ),
             const SizedBox(width: 10),

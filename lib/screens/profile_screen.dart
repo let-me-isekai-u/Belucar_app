@@ -184,7 +184,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: Brand.handle,
                   borderRadius: BorderRadius.circular(10),
                 ),
               ),
@@ -206,13 +206,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const Text(
                 'Chúng tôi sẵn sàng hỗ trợ bạn 24/7.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: Brand.inkMuted),
               ),
               const SizedBox(height: 24),
               _buildSupportAction(
                 leading: CircleAvatar(
-                  backgroundColor: Colors.green.withValues(alpha: 0.10),
-                  child: const Icon(Icons.phone, color: Colors.green),
+                  backgroundColor: Brand.success50,
+                  child: const Icon(Icons.phone, color: Brand.success),
                 ),
                 title: 'Gọi điện hỗ trợ',
                 subtitle: '08 2341 6820',
@@ -257,7 +257,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: Brand.line),
           borderRadius: BorderRadius.circular(15),
         ),
         child: Row(
@@ -277,12 +277,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   Text(
                     subtitle,
-                    style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                    style: TextStyle(color: Brand.inkMuted, fontSize: 12.5),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
+            const Icon(Icons.arrow_forward_ios, size: 14, color: Brand.inkSubtle),
           ],
         ),
       ),
@@ -583,8 +583,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
       icon: const Icon(Icons.logout),
       label: const Text('Đăng xuất'),
       style: OutlinedButton.styleFrom(
-        foregroundColor: Colors.red.shade300,
-        side: BorderSide(color: Colors.red.shade300),
+        foregroundColor: Brand.danger,
+        side: const BorderSide(color: Brand.dangerLine, width: 1.5),
         padding: const EdgeInsets.symmetric(vertical: 14),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
@@ -607,13 +607,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: Text(
           'Xoá tài khoản',
           style: TextStyle(
-            color: Colors.red.shade400,
+            color: Brand.danger,
             fontWeight: FontWeight.w800,
           ),
         ),
         content: const Text(
           'Bạn có chắc muốn xoá tài khoản không? Hành động này không thể hoàn tác.',
-          style: TextStyle(color: Colors.black87),
+          style: TextStyle(color: Brand.ink),
         ),
         actions: [
           TextButton(
@@ -667,7 +667,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             },
             child: const Text(
               'Xoá',
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+              style: TextStyle(color: Brand.danger, fontWeight: FontWeight.bold),
             ),
           ),
         ],
@@ -926,8 +926,8 @@ class _SettingsMenuPageState extends State<_SettingsMenuPage> {
   }
 
   Widget _buildItem(int index, _MenuEntry entry) {
-    final color = entry.destructive ? Colors.red.shade400 : Brand.navy;
-    final textColor = entry.destructive ? Colors.red.shade400 : Brand.ink;
+    final color = entry.destructive ? Brand.danger : Brand.navy;
+    final textColor = entry.destructive ? Brand.danger : Brand.ink;
 
     return _staggered(
       index,

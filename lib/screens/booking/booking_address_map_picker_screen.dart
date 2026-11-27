@@ -399,7 +399,7 @@ class _BookingAddressMapPickerScreenState
                   const Icon(
                     Icons.location_on_rounded,
                     size: 46,
-                    color: Color(0xFFE53935),
+                    color: Brand.mapPin,
                   ),
                 ],
               ),
@@ -493,7 +493,7 @@ class _BookingAddressMapPickerScreenState
                       Text(
                         '${_resolvedLocation!.districtName}, ${_resolvedLocation!.provinceName}',
                         style: const TextStyle(
-                          color: Color(0xFFE7D8B0),
+                          color: Brand.inkMuted,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

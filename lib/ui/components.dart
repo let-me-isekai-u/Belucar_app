@@ -3,58 +3,21 @@ import 'package:flutter/material.dart';
 
 import 'brand.dart';
 
-/// Logo "ĐD" của Đông Dương (vẽ lại từ mark.svg của website) — không cần file ảnh.
+/// Logo Đông Dương dùng trong các huy hiệu thương hiệu.
 class BrandMark extends StatelessWidget {
-  const BrandMark({super.key, this.size = 40, this.color = Brand.navy, this.lane = Brand.lane});
+  const BrandMark({super.key, this.size = 40});
   final double size;
-  final Color color;
-  final Color lane;
 
   @override
-  Widget build(BuildContext context) =>
-      CustomPaint(size: Size(size * 400 / 280, size), painter: _BrandMarkPainter(color, lane));
-}
-
-class _BrandMarkPainter extends CustomPainter {
-  _BrandMarkPainter(this.color, this.lane);
-  final Color color;
-  final Color lane;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 400, size.height / 280);
-    final stroke = Paint()
-      ..color = color
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 22
-      ..strokeJoin = StrokeJoin.miter;
-    final d1 = Path()
-      ..moveTo(60, 10)
-      ..lineTo(156, 10)
-      ..arcToPoint(const Offset(156, 264), radius: const Radius.elliptical(100, 127))
-      ..lineTo(60, 264)
-      ..close();
-    final d2 = Path()
-      ..moveTo(212, 10)
-      ..lineTo(286, 10)
-      ..arcToPoint(const Offset(286, 264), radius: const Radius.elliptical(101, 127))
-      ..lineTo(212, 264);
-    canvas.drawPath(d1, stroke);
-    canvas.drawPath(d2, stroke);
-    final fill = Paint()..color = color;
-    canvas.drawPath(
-        Path()
-          ..moveTo(189, 54)
-          ..lineTo(208, 72)
-          ..lineTo(208, 206)
-          ..lineTo(189, 221)
-          ..close(),
-        fill);
-    canvas.drawRect(const Rect.fromLTWH(0, 139, 166, 21), Paint()..color = lane);
+  Widget build(BuildContext context) {
+    return Image.asset(
+      'lib/assets/icons/dong_duong_logo.png',
+      width: size * 10 / 7,
+      height: size,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+    );
   }
-
-  @override
-  bool shouldRepaint(_BrandMarkPainter old) => old.color != color || old.lane != lane;
 }
 
 enum Tone { brand, success, warning, danger, info, neutral, lane }
@@ -85,7 +48,12 @@ class StatusChip extends StatelessWidget {
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) ...[Icon(icon, size: dense ? 12 : 14, color: fg), const SizedBox(width: 4)],
-        Text(label, style: TextStyle(color: fg, fontSize: dense ? 11 : 12, fontWeight: FontWeight.w700)),
+        Text(
+          label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(color: fg, fontSize: dense ? 11.5 : 12.5, fontWeight: FontWeight.w700),
+        ),
       ]),
     );
   }
@@ -187,7 +155,7 @@ class FieldLabel extends StatelessWidget {
   final Color color;
   @override
   Widget build(BuildContext context) =>
-      Text(text.toUpperCase(), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: color));
+      Text(text.toUpperCase(), style: TextStyle(fontSize: Brand.minReadable, fontWeight: FontWeight.w700, letterSpacing: 0.5, color: color));
 }
 
 /// Ô vuông bo góc chứa icon.
@@ -490,7 +458,7 @@ class SheetHandle extends StatelessWidget {
   const SheetHandle({super.key});
   @override
   Widget build(BuildContext context) => Center(
-        child: Container(width: 40, height: 4, decoration: BoxDecoration(color: const Color(0xFFD3D7E3), borderRadius: BorderRadius.circular(4))),
+        child: Container(width: 40, height: 4, decoration: BoxDecoration(color: Brand.handle, borderRadius: BorderRadius.circular(4))),
       );
 }
 
@@ -710,5 +678,116 @@ class QtyStepper extends StatelessWidget {
             ),
           ),
         ),
+      );
+}
+
+/// Thẻ bấm được có ngữ nghĩa "nút" cho trình đọc màn hình. Dùng thay cho
+/// `GestureDetector` bọc thẻ để có hiệu ứng chạm, focus và Semantics.
+class PressableCard extends StatelessWidget {
+  const PressableCard({
+    super.key,
+    required this.child,
+    required this.onTap,
+    this.semanticLabel,
+    this.padding = const EdgeInsets.all(16),
+    this.radius = Brand.radiusLg,
+    this.color = Brand.surface,
+    this.highlight,
+    this.shadow = true,
+    this.margin,
+  });
+  final Widget child;
+  final VoidCallback? onTap;
+  final String? semanticLabel;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+  final Color color;
+  final Color? highlight;
+  final bool shadow;
+  final EdgeInsetsGeometry? margin;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        enabled: onTap != null,
+        label: semanticLabel,
+        child: BrandCard(
+          onTap: onTap,
+          padding: padding,
+          radius: radius,
+          color: color,
+          highlight: highlight,
+          shadow: shadow,
+          margin: margin,
+          child: child,
+        ),
+      );
+}
+
+/// Giới hạn độ rộng nội dung trên tablet/màn ngang; trên điện thoại không ảnh hưởng.
+class ContentWidth extends StatelessWidget {
+  const ContentWidth({super.key, required this.child, this.maxWidth = Brand.contentMaxWidth});
+  final Widget child;
+  final double maxWidth;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, c) {
+        // Điện thoại (kể cả iPhone XR 414pt): trả nguyên child, không đổi constraints.
+        if (!c.hasBoundedWidth || c.maxWidth <= maxWidth) return child;
+        final inset = (c.maxWidth - maxWidth) / 2;
+        return Padding(padding: EdgeInsets.symmetric(horizontal: inset), child: child);
+      });
+}
+
+/// Trạng thái đang tải thống nhất: vòng xoay navy + dòng mô tả (tuỳ chọn).
+class LoadingState extends StatelessWidget {
+  const LoadingState({super.key, this.message});
+  final String? message;
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Padding(
+          padding: const EdgeInsets.all(Brand.s24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            const SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 3)),
+            if (message != null) ...[
+              const SizedBox(height: Brand.s12),
+              Text(message!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Brand.inkMuted)),
+            ],
+          ]),
+        ),
+      );
+}
+
+/// Trạng thái lỗi thống nhất: icon đỏ nhạt, thông điệp và nút thử lại (nếu có callback).
+class ErrorState extends StatelessWidget {
+  const ErrorState({
+    super.key,
+    required this.message,
+    this.title = 'Có lỗi xảy ra',
+    this.onRetry,
+    this.retryLabel = 'Thử lại',
+    this.icon = Icons.error_outline_rounded,
+  });
+  final String title;
+  final String message;
+  final VoidCallback? onRetry;
+  final String retryLabel;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Brand.s32, vertical: 40),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          IconTile(icon, size: 64, radius: 20, bg: Brand.danger50, fg: Brand.danger),
+          const SizedBox(height: Brand.s16),
+          Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 6),
+          Text(message, textAlign: TextAlign.center, style: const TextStyle(fontSize: 14, color: Brand.inkMuted, height: 1.45)),
+          if (onRetry != null) ...[
+            const SizedBox(height: Brand.s16),
+            OutlinedButton.icon(onPressed: onRetry, icon: const Icon(Icons.refresh_rounded), label: Text(retryLabel)),
+          ],
+        ]),
       );
 }

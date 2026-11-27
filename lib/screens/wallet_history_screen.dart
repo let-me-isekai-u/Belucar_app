@@ -96,7 +96,7 @@ class _WalletHistoryScreenState extends State<WalletHistoryScreen> {
           _buildBalanceCard(theme),
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator())
+                ? const LoadingState(message: 'Đang tải giao dịch...')
                 : _errorMessage != null
                 ? _buildErrorWidget(theme)
                 : _transactions.isEmpty
@@ -232,26 +232,12 @@ class _WalletHistoryScreenState extends State<WalletHistoryScreen> {
   }
 
   Widget _buildEmptyState(ThemeData theme) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: AccountSectionCard(
-          title: 'Chưa có giao dịch',
+    return const Center(
+      child: SingleChildScrollView(
+        child: EmptyState(
           icon: Icons.account_balance_wallet_outlined,
-          child: Column(
-            children: [
-              Icon(
-                Icons.inbox_outlined,
-                size: 72,
-                color: Brand.navy.withValues(alpha: 0.65),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'Bạn chưa có giao dịch nào.',
-                style: TextStyle(color: Brand.inkMuted, fontSize: 16),
-              ),
-            ],
-          ),
+          title: 'Chưa có giao dịch',
+          message: 'Bạn chưa có giao dịch nào.',
         ),
       ),
     );
@@ -259,25 +245,11 @@ class _WalletHistoryScreenState extends State<WalletHistoryScreen> {
 
   Widget _buildErrorWidget(ThemeData theme) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: AccountSectionCard(
+      child: SingleChildScrollView(
+        child: ErrorState(
           title: 'Không tải được dữ liệu',
-          subtitle: _errorMessage,
-          icon: Icons.error_outline_rounded,
-          child: Column(
-            children: [
-              const SizedBox(height: 6),
-              ElevatedButton.icon(
-                onPressed: _fetchData,
-                icon: const Icon(Icons.refresh_rounded),
-                label: const Text('Thử lại'),
-                style: ElevatedButton.styleFrom(
-                  minimumSize: const Size(160, 50),
-                ),
-              ),
-            ],
-          ),
+          message: _errorMessage ?? 'Vui lòng thử lại sau.',
+          onRetry: _fetchData,
         ),
       ),
     );

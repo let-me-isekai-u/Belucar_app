@@ -270,7 +270,7 @@ class ActivityScreenState extends State<ActivityScreen>
         future: _ongoingFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingState(message: 'Đang tải chuyến đi...');
           }
           final trips = snapshot.data ?? [];
           if (trips.isEmpty) {
@@ -304,7 +304,7 @@ class ActivityScreenState extends State<ActivityScreen>
         future: _historyFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingState(message: 'Đang tải chuyến đi...');
           }
           final trips = snapshot.data ?? [];
           if (trips.isEmpty && _isHistoryLoaded) {
@@ -322,7 +322,7 @@ class ActivityScreenState extends State<ActivityScreen>
             );
           }
           if (!_isHistoryLoaded) {
-            return const Center(child: CircularProgressIndicator());
+            return const LoadingState(message: 'Đang tải chuyến đi...');
           }
           return _buildTripList(trips, isHistory: true);
         },
@@ -333,12 +333,16 @@ class ActivityScreenState extends State<ActivityScreen>
   Widget _buildTripList(List<TripItemModel> trips, {required bool isHistory}) {
     return Stack(
       children: [
+        // Watermark trang trí: dùng opacity của Image (không tạo saveLayer như Opacity)
+        // và giải mã theo kích thước màn hình để nhẹ bộ nhớ khi cuộn.
         Positioned.fill(
-          child: Opacity(
-            opacity: 0.18,
+          child: IgnorePointer(
             child: Image.asset(
               'lib/assets/icons/ActivityLogo.png',
               fit: BoxFit.cover,
+              opacity: const AlwaysStoppedAnimation(0.12),
+              excludeFromSemantics: true,
+              cacheWidth: (MediaQuery.sizeOf(context).width * MediaQuery.devicePixelRatioOf(context)).round(),
             ),
           ),
         ),
@@ -460,7 +464,7 @@ class ActivityScreenState extends State<ActivityScreen>
   // ✅ CARD CHO ĐANG DIỄN RA
   Widget _buildOngoingCard(TripItemModel trip) {
 
-    return GestureDetector(
+    return Semantics(button: true, child: GestureDetector(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
@@ -572,7 +576,7 @@ class ActivityScreenState extends State<ActivityScreen>
           ],
         ),
       ),
-    );
+    ));
   }
 
   // ✅ HÀM TRẢ VỀ MÀU NỀN CHO TRẠNG THÁI

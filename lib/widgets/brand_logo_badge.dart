@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../ui/ui.dart';
 
-/// Huy hiệu logo: ô trắng bo góc chứa logo "ĐD" của website.
-/// [assetPath] giữ để tương thích chỗ gọi cũ (không còn dùng ảnh).
+/// Huy hiệu logo Đông Dương trên nền trắng.
+/// [assetPath] được giữ để tương thích với các chỗ gọi cũ.
 class BrandLogoBadge extends StatelessWidget {
   final String assetPath;
   final double size;
