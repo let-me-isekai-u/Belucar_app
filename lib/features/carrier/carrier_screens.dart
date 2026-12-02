@@ -1,6 +1,7 @@
 // Đặt vé Xe limousine / Xe khách của nhà xe đối tác: tìm theo 2 địa chỉ + ngày → chọn chuyến, điểm đón/trả,
 // số người (không chọn ghế) → trả bằng ví hoặc chuyển khoản VietQR mã NXO → vé xác nhận tự động → theo dõi xe.
 // Giao diện theo bộ thiết kế navy dùng chung (lib/ui).
+import '../../ui/route_estimate.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -1246,6 +1247,9 @@ class _CarrierTicketScreenState extends State<CarrierTicketScreen> {
                   ),
                   to: RouteStop(label: 'Trả · ${_dayTime(dropoff['arriveAt'])}', title: '${dropoff['name']}'),
                 ),
+                const SizedBox(height: 8),
+                Text('Xe chạy dự kiến · ${routeEstimateLabel(b['routeDistanceM'] as num?, b['routeDurationS'] as num?)}'),
+                Text('Thời gian trên xe theo lịch · ${travelTimeLabel(b['scheduledDurationS'] as num?)}'),
               ],
             ),
           ),

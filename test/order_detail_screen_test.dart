@@ -23,6 +23,8 @@ void main() {
             'createdAt': '2026-11-10T08:00:00',
             'pickupTime': '2026-11-10T10:00:00',
             'customerPhone': '0900000000',
+            'routeDistanceM': 34500,
+            'routeDurationS': 3900,
             'price': 200000,
             'finnalPrice': 200000,
             'discount': 0,
@@ -41,6 +43,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('Số điện thoại người đi'), findsOneWidget);
       expect(find.text('0900000000'), findsOneWidget);
+      expect(find.text('34,5 km · 1 giờ 5 phút'), findsOneWidget);
     }, () => client);
   });
 }

@@ -1,3 +1,4 @@
+import '../ui/route_estimate.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -418,6 +419,7 @@ class ActivityScreenState extends State<ActivityScreen>
                 maxLines: 2,
                 style: const TextStyle(color: Brand.ink, fontSize: 14),
               ),
+              Text('Hành trình dự kiến · ${routeEstimateLabel(trip.routeDistanceM, trip.routeDurationS)}'),
               const SizedBox(height: 8),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -513,6 +515,7 @@ class ActivityScreenState extends State<ActivityScreen>
               maxLines: 2,
               style: const TextStyle(color: Brand.ink, fontSize: 14),
             ),
+            Text('Hành trình dự kiến · ${routeEstimateLabel(trip.routeDistanceM, trip.routeDurationS)}'),
             const SizedBox(height: 8),
             Text(
               "Giá: ${formatCurrency(trip.price)}",

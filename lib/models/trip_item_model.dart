@@ -5,6 +5,8 @@
 class TripItemModel {
   final int rideId;
   final String code;
+  final int? routeDistanceM;
+  final int? routeDurationS;
   final DateTime createdAt;
   final String fromProvince;
   final String fromDistrict;
@@ -18,6 +20,8 @@ class TripItemModel {
   TripItemModel({
     required this.rideId,
     required this.code,
+    this.routeDistanceM,
+    this.routeDurationS,
     required this.createdAt,
     required this.fromProvince,
     required this.fromDistrict,
@@ -32,6 +36,8 @@ class TripItemModel {
   factory TripItemModel.fromJson(Map<String, dynamic> json) {
     return TripItemModel(
       rideId: json['rideId'],
+      routeDistanceM: (json['routeDistanceM'] as num?)?.toInt(),
+      routeDurationS: (json['routeDurationS'] as num?)?.toInt(),
       code: json['code'],
       createdAt: DateTime.parse(json['createdAt']),
       fromProvince: json['fromProvince'],

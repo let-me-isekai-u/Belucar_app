@@ -1,3 +1,4 @@
+import '../ui/route_estimate.dart';
 import 'package:flutter/material.dart';
 import '../config/api_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -390,6 +391,8 @@ class OrderDetailScreen extends StatelessWidget {
               ),
             _infoRow("Ngày đón", DateFormat('dd/MM/yyyy').format(trip.pickupTime),
                 icon: Icons.calendar_today, theme: theme),
+            _infoRow("Hành trình dự kiến", routeEstimateLabel(trip.routeDistanceM, trip.routeDurationS),
+                icon: Icons.route_outlined, theme: theme),
             _infoRow("Giờ đón", DateFormat('HH:mm').format(trip.pickupTime),
                 icon: Icons.access_time, theme: theme),
             _infoRow("Ngày đặt", DateFormat('HH:mm - dd/MM/yyyy').format(trip.createdAt),

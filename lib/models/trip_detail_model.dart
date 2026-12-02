@@ -1,6 +1,8 @@
 class TripDetailModel {
   final int id;
   final String code;
+  final int? routeDistanceM;
+  final int? routeDurationS;
   final int type;
   final DateTime createdAt;
 
@@ -36,6 +38,8 @@ class TripDetailModel {
   TripDetailModel({
     required this.id,
     required this.code,
+    this.routeDistanceM,
+    this.routeDurationS,
     required this.type,
     required this.createdAt,
     required this.fromProvince,
@@ -66,6 +70,8 @@ class TripDetailModel {
 
     return TripDetailModel(
       id: (json['id'] as num).toInt(),
+      routeDistanceM: (json['routeDistanceM'] as num?)?.toInt(),
+      routeDurationS: (json['routeDurationS'] as num?)?.toInt(),
       code: (json['code'] ?? '').toString(),
       type: (json['type'] as num).toInt(),
       createdAt: DateTime.parse(json['createdAt']),
