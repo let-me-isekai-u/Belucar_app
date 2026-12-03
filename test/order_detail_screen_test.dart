@@ -40,10 +40,17 @@ void main() {
       await tester.pumpWidget(
         const MaterialApp(home: OrderDetailScreen(rideId: 7)),
       );
-      await tester.pumpAndSettle();
-      expect(find.textContaining('Số điện thoại người đi'), findsOneWidget);
+      // The driver search indicator keeps animating while the trip is pending.
+      await tester.pump();
+
+      final estimate = find.text('34,5 km · 1 giờ 5 phút');
+      await tester.scrollUntilVisible(estimate, 150);
+      expect(estimate, findsOneWidget);
+
+      final passengerPhoneLabel = find.text('Số điện thoại người đi');
+      await tester.scrollUntilVisible(passengerPhoneLabel, 150);
+      expect(passengerPhoneLabel, findsOneWidget);
       expect(find.text('0900000000'), findsOneWidget);
-      expect(find.text('34,5 km · 1 giờ 5 phút'), findsOneWidget);
     }, () => client);
   });
 }

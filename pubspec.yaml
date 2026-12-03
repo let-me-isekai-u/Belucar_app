@@ -79,6 +79,7 @@ flutter:
     - lib/assets/belucar_summer_splash.png
     - lib/assets/icons/dong_duong_logo.png
     - lib/assets/summer_splash.png
+    - lib/assets/illustrations/order_route.png
 
 flutter_launcher_icons:
   android: "launcher_icon"

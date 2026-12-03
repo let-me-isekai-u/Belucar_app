@@ -28,6 +28,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
   final _phoneController = TextEditingController();
   final _noteController = TextEditingController();
   final _quantityController = TextEditingController(text: '1');
+  final _noteFocusNode = FocusNode();
 
   bool _didSeedControllers = false;
   bool _isCalculatingPrice = false;
@@ -64,6 +65,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     _phoneController.dispose();
     _noteController.dispose();
     _quantityController.dispose();
+    _noteFocusNode.dispose();
     super.dispose();
   }
 
@@ -189,6 +191,19 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     }
   }
 
+  // ───────────────────────── UI helpers ─────────────────────────
+
+  IconData _rideTypeIcon(int value) {
+    switch (value) {
+      case BookingRideType.passenger:
+        return Icons.person_2_outlined;
+      case BookingRideType.charter5Seats:
+        return Icons.directions_car_outlined;
+      default:
+        return Icons.airport_shuttle_outlined;
+    }
+  }
+
   Widget _buildRideTypeCard(
     BuildContext context,
     BookingModel model,
@@ -201,62 +216,47 @@ class _Booking2ScreenState extends State<Booking2Screen> {
         button: true,
         selected: isSelected,
         child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
+          duration: const Duration(milliseconds: 200),
           curve: Curves.easeOutCubic,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.circular(16),
             color: isSelected ? Brand.b50 : Colors.white,
             border: Border.all(
-              color: isSelected
-                  ? Brand.navy
-                  : Brand.line,
-              width: isSelected ? 1.6 : 1,
+              color: isSelected ? Brand.navy : Brand.line,
+              width: isSelected ? 1.6 : 1.2,
             ),
           ),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
-            borderRadius: BorderRadius.circular(22),
-            onTap: () => model.setSelectedRideType(option.value),
-            child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? Brand.b100
-                      : Brand.b50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  option.value == BookingRideType.passenger
-                      ? Icons.person_2_outlined
-                      : Icons.airport_shuttle_outlined,
-                  size: 19,
-                  color: isSelected
-                      ? Brand.navy
-                      : Brand.inkMuted,
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                option.label,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Brand.ink,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  fontSize: 14.5,
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => model.setSelectedRideType(option.value),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      _rideTypeIcon(option.value),
+                      size: 22,
+                      color: isSelected ? Brand.navy : Brand.inkMuted,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      option.label,
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: isSelected ? Brand.navy : Brand.ink,
+                        fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                        fontSize: 13,
+                        height: 1.25,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-            ),
             ),
           ),
         ),
@@ -264,50 +264,59 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     );
   }
 
+  /// Hàng số lượng gọn: nhãn bên trái, bộ tăng/giảm + ô nhập ở bên phải.
   Widget _buildQuantityInput(BuildContext context, BookingModel model) {
-    return BookingSectionCard(
-      title: 'Số lượng',
-      icon: Icons.groups_2_outlined,
-      accentColor: Brand.success,
-      child: Row(
-        children: [
-          _QuantityButton(
-            icon: Icons.remove_rounded,
-            onTap: () => _setQuantity(model, model.quantity - 1),
+    return Row(
+      children: [
+        const Icon(Icons.groups_2_outlined, size: 20, color: Brand.navy),
+        const SizedBox(width: 10),
+        const Expanded(
+          child: Text(
+            'Số lượng',
+            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: Brand.ink),
           ),
-          const SizedBox(width: 12),
-          Expanded(
+        ),
+        _QuantityButton(
+          icon: Icons.remove_rounded,
+          onTap: () => _setQuantity(model, model.quantity - 1),
+        ),
+        const SizedBox(width: 8),
+        SizedBox(
+          width: 72,
+          child: Semantics(
+            label: 'Số người',
             child: TextField(
-              controller: _quantityController,
-              keyboardType: TextInputType.number,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Brand.ink,
-                fontSize: 18,
-                fontWeight: FontWeight.w700,
-              ),
-              decoration: bookingInputDecoration(
-                context,
-                label: 'Số người',
-                hint: 'Từ 1 trở lên',
-                icon: Icons.people_alt_outlined,
-              ),
-              onChanged: (value) {
-                final parsed = int.tryParse(value.trim());
-                if (parsed != null) {
-                  model.quantity = parsed;
-                }
-              },
+            controller: _quantityController,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Brand.ink,
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
             ),
+            decoration: const InputDecoration(
+              hintText: 'Từ 1 trở lên',
+              hintStyle: TextStyle(fontSize: 11, color: Brand.inkSubtle),
+              isDense: true,
+              contentPadding: EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            ),
+            onChanged: (value) {
+              final parsed = int.tryParse(value.trim());
+              if (parsed != null) {
+                model.quantity = parsed;
+              }
+            },
           ),
-          const SizedBox(width: 12),
-          _QuantityButton(
-            icon: Icons.add_rounded,
-            onTap: () => _setQuantity(model, model.quantity + 1),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 8),
+        _QuantityButton(
+          icon: Icons.add_rounded,
+          onTap: () => _setQuantity(model, model.quantity + 1),
+        ),
+      ],
     );
   }
 
@@ -317,68 +326,103 @@ class _Booking2ScreenState extends State<Booking2Screen> {
       child: RouteStops(
         background: Colors.white,
         from: RouteStop(label: 'Điểm đón', title: model.pickupDisplayAddress),
-        to: RouteStop(label: 'Điểm đến', title: model.dropDisplayAddress),
+        to: RouteStop(
+          label: 'Điểm đến',
+          title: model.dropDisplayAddress,
+          trailing: IconButton(
+            tooltip: 'Đổi địa chỉ',
+            onPressed: () => Navigator.of(context).maybePop(),
+            icon: const Icon(Icons.edit_outlined, size: 20, color: Brand.navy),
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildRiderContactSection(BuildContext context) {
-
     return BookingSectionCard(
+      step: 2,
       title: 'Thông tin người đi',
       icon: Icons.support_agent_outlined,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.person_outline_rounded, color: Brand.navy, size: 20),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  _isBookingForOther
-                      ? 'Đặt cho người khác'
-                      : (_userFullName.isNotEmpty ? _userFullName : 'Người dùng BeluCar'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          Container(
+            padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+            decoration: BoxDecoration(
+              color: Brand.canvas,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  _isBookingForOther ? Icons.people_outline_rounded : Icons.person_outline_rounded,
+                  color: Brand.navy,
+                  size: 20,
                 ),
-              ),
-              TextButton.icon(
-                onPressed: _toggleBookingForOther,
-                icon: Icon(_isBookingForOther ? Icons.undo_rounded : Icons.swap_horiz_rounded, size: 18),
-                label: Text(_isBookingForOther ? 'Cho tôi' : 'Đặt hộ'),
-              ),
-            ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _isBookingForOther
+                        ? 'Đặt cho người khác'
+                        : (_userFullName.isNotEmpty ? _userFullName : 'Người dùng BeluCar'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: _toggleBookingForOther,
+                  style: TextButton.styleFrom(
+                    foregroundColor: Brand.navy,
+                    backgroundColor: Colors.white,
+                    minimumSize: const Size(44, 40),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  icon: Icon(_isBookingForOther ? Icons.undo_rounded : Icons.swap_horiz_rounded, size: 18),
+                  label: Text(_isBookingForOther ? 'Cho tôi' : 'Đặt hộ'),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           TextField(
             controller: _phoneController,
             readOnly: !_isBookingForOther,
             enableInteractiveSelection: _isBookingForOther,
             keyboardType: TextInputType.phone,
+            textInputAction: TextInputAction.next,
+            onSubmitted: (_) => _noteFocusNode.requestFocus(),
+            scrollPadding: const EdgeInsets.only(bottom: 120),
             style: TextStyle(
-              color: !_isBookingForOther
-                  ? Brand.inkMuted
-                  : Brand.ink,
+              color: !_isBookingForOther ? Brand.inkMuted : Brand.ink,
+              fontWeight: FontWeight.w600,
             ),
             decoration: bookingInputDecoration(
               context,
-              label: _isBookingForOther
-                  ? 'Số điện thoại người đi'
-                  : 'Số điện thoại',
+              label: _isBookingForOther ? 'Số điện thoại người đi' : 'Số điện thoại',
               hint: _isBookingForOther ? 'Nhập đúng 10 chữ số' : '09xxxxxxxx',
               icon: Icons.phone_outlined,
+            ).copyWith(
+              filled: true,
+              fillColor: _isBookingForOther ? Colors.white : Brand.canvas,
+              suffixIcon: _isBookingForOther
+                  ? null
+                  : const Icon(Icons.lock_outline_rounded, size: 18, color: Brand.inkSubtle),
             ),
-            onChanged: _isBookingForOther
-                ? (value) => _proxyPhoneDraft = value.trim()
-                : null,
+            onChanged: _isBookingForOther ? (value) => _proxyPhoneDraft = value.trim() : null,
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 12),
           TextField(
             controller: _noteController,
+            focusNode: _noteFocusNode,
             minLines: 1,
             maxLines: 3,
+            textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
+            onSubmitted: (_) => dismissBookingKeyboard(),
+            scrollPadding: const EdgeInsets.only(bottom: 120),
             style: const TextStyle(color: Brand.ink),
             decoration: bookingInputDecoration(
               context,
@@ -392,226 +436,213 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     );
   }
 
-  Widget _dateField({
-    required BuildContext context,
-    required String label,
-    required DateTime? date,
-    required VoidCallback onTap,
-  }) {
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-      onTap: onTap,
-      child: AbsorbPointer(
-        child: TextField(
-          controller: TextEditingController(
-            text: date == null ? '' : DateFormat('dd/MM/yyyy').format(date),
+  Future<void> _pickDate(BookingModel model) async {
+    dismissBookingKeyboard();
+    final picked = await showDatePicker(
+      context: context,
+      firstDate: DateTime.now(),
+      lastDate: DateTime.now().add(const Duration(days: 365)),
+      initialDate: model.goDate ?? DateTime.now(),
+      builder: (context, child) {
+        return Theme(
+          data: Theme.of(context).copyWith(
+            colorScheme: ColorScheme.light(
+              primary: Brand.navy,
+              onPrimary: Colors.white,
+              onSurface: Brand.navy,
+            ),
           ),
-          style: const TextStyle(color: Brand.ink),
-          decoration: bookingInputDecoration(
-            context,
-            label: label,
-            hint: 'Chọn ngày',
-            icon: Icons.event_outlined,
-          ).copyWith(floatingLabelBehavior: FloatingLabelBehavior.always),
+          child: child!,
+        );
+      },
+    );
+    if (picked != null) {
+      model.setGoDate(picked);
+    }
+  }
+
+  Future<void> _pickTime(BookingModel model) async {
+    dismissBookingKeyboard();
+    int selectedHour = model.goTime?.hour ?? TimeOfDay.now().hour;
+    int selectedMinute = model.goTime?.minute ?? TimeOfDay.now().minute;
+
+    Widget wheel({
+      required int initial,
+      required int count,
+      required ValueChanged<int> onChanged,
+    }) {
+      return CupertinoPicker(
+        scrollController: FixedExtentScrollController(initialItem: initial),
+        itemExtent: 44,
+        selectionOverlay: Container(
+          margin: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: Brand.b50.withValues(alpha: 0.7),
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
-      ),
-      ),
+        onSelectedItemChanged: onChanged,
+        children: List.generate(count, (index) {
+          return Center(
+            child: Text(
+              index.toString().padLeft(2, '0'),
+              style: const TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                color: Brand.navy,
+              ),
+            ),
+          );
+        }),
+      );
+    }
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          child: StatefulBuilder(
+            builder: (context, setDialogState) {
+              return Container(
+                height: 320,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(dialogContext),
+                            child: const Text(
+                              'Hủy',
+                              style: TextStyle(color: Brand.inkMuted, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          const Text(
+                            'Chọn giờ đón',
+                            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Brand.ink),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              model.setGoTime(TimeOfDay(hour: selectedHour, minute: selectedMinute));
+                              Navigator.pop(dialogContext);
+                            },
+                            child: const Text(
+                              'Xong',
+                              style: TextStyle(color: Brand.navy, fontWeight: FontWeight.w800),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Divider(height: 1),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: wheel(
+                                initial: selectedHour,
+                                count: 24,
+                                onChanged: (index) => setDialogState(() => selectedHour = index),
+                              ),
+                            ),
+                            const Text(
+                              ':',
+                              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: Brand.navy),
+                            ),
+                            Expanded(
+                              child: wheel(
+                                initial: selectedMinute,
+                                count: 60,
+                                onChanged: (index) => setDialogState(() => selectedMinute = index),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 
-  Widget _timeField({required BookingModel model}) {
+  Widget _buildTripSection(BuildContext context, BookingModel model) {
+    final rideTypeCards = BookingRideType.options
+        .map((option) => _buildRideTypeCard(context, model, option))
+        .expand((widget) => [widget, const SizedBox(width: 8)])
+        .toList()
+      ..removeLast();
 
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-      onTap: () async {
-        int selectedHour = model.goTime?.hour ?? TimeOfDay.now().hour;
-        int selectedMinute = model.goTime?.minute ?? TimeOfDay.now().minute;
+    final goTime = model.goTime;
 
-        await showDialog<void>(
-          context: context,
-          barrierDismissible: true,
-          builder: (dialogContext) {
-            return Dialog(
-              backgroundColor: Colors.transparent,
-              insetPadding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 24,
-              ),
-              child: StatefulBuilder(
-                builder: (context, setDialogState) {
-                  return Container(
-                    height: 320,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Column(
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              TextButton(
-                                onPressed: () => Navigator.pop(dialogContext),
-                                child: Text(
-                                  'Hủy',
-                                  style: TextStyle(
-                                    color: Brand.navy,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ),
-                              const Text(
-                                'Chọn giờ đón',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w800,
-                                  color: Brand.navy,
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () {
-                                  model.setGoTime(
-                                    TimeOfDay(
-                                      hour: selectedHour,
-                                      minute: selectedMinute,
-                                    ),
-                                  );
-                                  Navigator.pop(dialogContext);
-                                },
-                                child: Text(
-                                  'Xong',
-                                  style: TextStyle(
-                                    color: Brand.navy,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Divider(height: 1),
-                        Expanded(
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: CupertinoPicker(
-                                  scrollController: FixedExtentScrollController(
-                                    initialItem: selectedHour,
-                                  ),
-                                  itemExtent: 40,
-                                  selectionOverlay: Container(
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        top: BorderSide(
-                                          color: Brand.navy,
-                                          width: 1.5,
-                                        ),
-                                        bottom: BorderSide(
-                                          color: Brand.navy,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  onSelectedItemChanged: (index) {
-                                    setDialogState(() => selectedHour = index);
-                                  },
-                                  children: List.generate(24, (index) {
-                                    return Center(
-                                      child: Text(
-                                        index.toString().padLeft(2, '0'),
-                                        style: const TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w600,
-                                          color: Brand.navy,
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ),
-                              ),
-                              Text(
-                                ':',
-                                style: TextStyle(
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  color: Brand.navy,
-                                ),
-                              ),
-                              Expanded(
-                                child: CupertinoPicker(
-                                  scrollController: FixedExtentScrollController(
-                                    initialItem: selectedMinute,
-                                  ),
-                                  itemExtent: 40,
-                                  selectionOverlay: Container(
-                                    decoration: BoxDecoration(
-                                      border: Border(
-                                        top: BorderSide(
-                                          color: Brand.navy,
-                                          width: 1.5,
-                                        ),
-                                        bottom: BorderSide(
-                                          color: Brand.navy,
-                                          width: 1.5,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  onSelectedItemChanged: (index) {
-                                    setDialogState(() => selectedMinute = index);
-                                  },
-                                  children: List.generate(60, (index) {
-                                    return Center(
-                                      child: Text(
-                                        index.toString().padLeft(2, '0'),
-                                        style: const TextStyle(
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.w600,
-                                          color: Brand.navy,
-                                        ),
-                                      ),
-                                    );
-                                  }),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            );
-          },
-        );
-      },
-      child: AbsorbPointer(
-        child: TextField(
-          controller: TextEditingController(
-            text: model.goTime == null
-                ? ''
-                : '${model.goTime!.hour.toString().padLeft(2, '0')}:${model.goTime!.minute.toString().padLeft(2, '0')}',
+    return BookingSectionCard(
+      step: 1,
+      title: 'Thông tin chuyến',
+      icon: Icons.directions_car_filled_outlined,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const FieldLabel('Loại chuyến'),
+          const SizedBox(height: 8),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: rideTypeCards,
+            ),
           ),
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            color: Brand.ink,
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
+          const SizedBox(height: 16),
+          const FieldLabel('Ngày giờ đón'),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                flex: 3,
+                child: BookingPickerField(
+                  label: 'Ngày đón',
+                  hint: 'Chọn ngày',
+                  icon: Icons.event_outlined,
+                  value: model.goDate == null ? null : DateFormat('dd/MM/yyyy').format(model.goDate!),
+                  onTap: () => _pickDate(model),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: BookingPickerField(
+                  label: 'Giờ đón',
+                  hint: 'Chọn giờ',
+                  icon: Icons.access_time_rounded,
+                  value: goTime == null
+                      ? null
+                      : '${goTime.hour.toString().padLeft(2, '0')}:${goTime.minute.toString().padLeft(2, '0')}',
+                  onTap: () => _pickTime(model),
+                ),
+              ),
+            ],
           ),
-          decoration: bookingInputDecoration(
-            context,
-            label: 'Giờ đón',
-            hint: 'Chọn giờ',
-            icon: Icons.access_time_rounded,
-          ).copyWith(floatingLabelBehavior: FloatingLabelBehavior.always),
-        ),
-      ),
+          if (model.showQuantityField) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Divider(height: 1),
+            ),
+            _buildQuantityInput(context, model),
+          ],
+        ],
       ),
     );
   }
@@ -625,105 +656,113 @@ class _Booking2ScreenState extends State<Booking2Screen> {
   }) {
     final isSelected = model.paymentMethod == value;
 
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      child: SelectTile(
+        selected: isSelected,
         onTap: () => model.paymentMethod = value,
-        borderRadius: BorderRadius.circular(18),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          curve: Curves.easeOutCubic,
-          margin: const EdgeInsets.only(bottom: 10),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: isSelected ? Brand.b50 : Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: isSelected
-                  ? Brand.navy
-                  : Brand.line,
-              width: isSelected ? 1.5 : 1,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: [
+            IconTile(
+              icon,
+              size: 36,
+              radius: 10,
+              bg: isSelected ? Brand.b100 : Brand.canvas,
+              fg: isSelected ? Brand.navy : Brand.inkMuted,
             ),
-          ),
-          child: Row(
-            children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 220),
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: isSelected
-                        ? Brand.navy
-                        : Brand.inkMuted,
-                    width: 2,
-                  ),
-                ),
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 220),
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isSelected
-                          ? Brand.navy
-                          : Colors.transparent,
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      color: isSelected ? Brand.navy : Brand.ink,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.5,
                     ),
                   ),
-                ),
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(color: Brand.inkMuted, height: 1.35, fontSize: 12.5),
+                  ),
+                ],
               ),
-              Container(
-                width: 38,
-                height: 38,
-                margin: const EdgeInsets.only(left: 10, right: 12),
-                decoration: BoxDecoration(
-                  color: isSelected
-                      ? Brand.b100
-                      : Brand.b50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: isSelected
-                      ? Brand.navy
-                      : Brand.inkMuted,
-                ),
+            ),
+            const SizedBox(width: 8),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: isSelected ? Brand.navy : Colors.transparent,
+                border: Border.all(color: isSelected ? Brand.navy : Brand.b300, width: 2),
               ),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: isSelected
-                            ? Brand.navy
-                            : Brand.ink,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: Brand.inkMuted,
-                        height: 1.35,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+              child: isSelected ? const Icon(Icons.check_rounded, size: 14, color: Colors.white) : null,
+            ),
+          ],
         ),
       ),
     );
   }
 
+  Widget _buildPaymentSection(BookingModel model) {
+    final showVoucher = model.routePreview?.platformVouchersAvailable == true;
+    return BookingSectionCard(
+      step: 3,
+      title: 'Phương thức thanh toán',
+      icon: _getPaymentMethodIcon(model.paymentMethod),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildPaymentOption(
+            model: model,
+            value: 2,
+            title: 'Thanh toán bằng ví',
+            icon: Icons.wallet_outlined,
+            subtitle: 'Trừ vào số dư ví',
+          ),
+          const SizedBox(height: 8),
+          _buildPaymentOption(
+            model: model,
+            value: 3,
+            title: 'Trả sau (tiền mặt)',
+            icon: Icons.payments_outlined,
+            subtitle: 'Trả khi hoàn thành chuyến',
+          ),
+          if (showVoucher) ...[
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 14),
+              child: Divider(height: 1),
+            ),
+            const Row(
+              children: [
+                Icon(Icons.local_offer_outlined, size: 18, color: Brand.navy),
+                SizedBox(width: 8),
+                Text('Ưu đãi', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
+              ],
+            ),
+            const SizedBox(height: 10),
+            PlatformVoucherPicker(
+              key: ValueKey(_voucherKey(model)),
+              disabled: _isCreatingRide,
+              preview: (code, id) => _quoteVoucher(model, code, id),
+              onBusy: (busy) => setState(() => _checkingVoucherContext = busy ? _voucherKey(model) : null),
+              onChange: (value) => setState(() {
+                _voucherContext = _voucherKey(model);
+                _voucher = value;
+              }),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 
   Widget _buildPriceRow(
     String label,
@@ -731,16 +770,13 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     Color? valueColor,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
-              style: const TextStyle(
-                color: Brand.inkMuted,
-                fontWeight: FontWeight.w600,
-              ),
+              style: const TextStyle(color: Brand.inkMuted, fontWeight: FontWeight.w500, fontSize: 14),
             ),
           ),
           Text(
@@ -748,13 +784,54 @@ class _Booking2ScreenState extends State<Booking2Screen> {
             style: TextStyle(
               color: valueColor ?? Brand.ink,
               fontWeight: FontWeight.w700,
-              fontSize: 15,
+              fontSize: 14.5,
             ),
           ),
         ],
       ),
     );
   }
+
+  Widget _buildPriceSection(BookingModel model, Map<String, dynamic>? voucher, num? payable) {
+    final tripPrice = model.tripPrice;
+    return BookingSectionCard(
+      title: 'Chi tiết giá',
+      icon: Icons.receipt_long_outlined,
+      child: model.isLoadingPrice
+          ? const Padding(
+              padding: EdgeInsets.all(20),
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : tripPrice != null
+              ? Column(
+                  children: [
+                    _buildPriceRow('Giá cước gốc', formatCurrency(model.basePrice ?? 0)),
+                    if (model.surcharge != 0)
+                      _buildPriceRow(
+                        'Phụ phí ngày lễ',
+                        formatCurrency(model.surcharge),
+                        valueColor: Brand.warning,
+                      ),
+                    if (model.showQuantityField) _buildPriceRow('Số lượng tính giá', 'x${model.quantity}'),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(vertical: 8),
+                      child: Divider(height: 1),
+                    ),
+                    CheckoutTotals(
+                      gross: ((voucher?['gross'] as num?) ?? tripPrice) + model.discount,
+                      discount: model.discount + ((voucher?['discount'] as num?) ?? 0),
+                      payable: payable!,
+                    ),
+                  ],
+                )
+              : BookingInfoBanner(
+                  text: model.priceErrorMessage ?? 'Chọn đủ điểm đón, điểm đến và giờ để xem giá.',
+                  icon: Icons.info_outline,
+                  color: Brand.warning,
+                ),
+    );
+  }
+
 
   bool _validate(BookingModel model) {
     final phoneError = BookingModel.bookingPhoneError(
@@ -916,9 +993,12 @@ class _Booking2ScreenState extends State<Booking2Screen> {
   Widget build(BuildContext context) {
     final model = context.watch<BookingModel>();
     final showQuantityField = model.showQuantityField;
-    final tripPrice = model.tripPrice;
     final voucher = _selectedVoucher(model);
-    final payable = (voucher?['payable'] as num?) ?? tripPrice;
+    final payable = (voucher?['payable'] as num?) ?? model.tripPrice;
+    final isBusy = _isCalculatingPrice ||
+        _isCreatingRide ||
+        model.isLoadingPrice ||
+        _checkingVoucherContext == _voucherKey(model);
 
     _seedControllers(model);
 
@@ -941,226 +1021,77 @@ class _Booking2ScreenState extends State<Booking2Screen> {
         child: BookingFlowBackground(
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 146),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _buildAddressSummaryCard(model),
-                const SizedBox(height: 18),
-                BookingSectionCard(
-                  title: 'Loại chuyến',
-                  icon: Icons.directions_car_filled_outlined,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children:
-                        BookingRideType.options
-                            .map(
-                              (option) =>
-                                  _buildRideTypeCard(context, model, option),
-                            )
-                            .expand(
-                              (widget) => [widget, const SizedBox(width: 12)],
-                            )
-                            .toList()
-                          ..removeLast(),
-                  ),
-                ),
-                if (showQuantityField) ...[
-                  const SizedBox(height: 18),
-                  _buildQuantityInput(context, model),
-                ],
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
+                _buildTripSection(context, model),
+                const SizedBox(height: 12),
                 _buildRiderContactSection(context),
-                const SizedBox(height: 18),
-                BookingSectionCard(
-                  title: 'Ngày giờ đón',
-                  icon: Icons.schedule_rounded,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _dateField(
-                          context: context,
-                          label: 'Ngày đón',
-                          date: model.goDate,
-                          onTap: () async {
-                            final picked = await showDatePicker(
-                              context: context,
-                              firstDate: DateTime.now(),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 365),
-                              ),
-                              initialDate: model.goDate ?? DateTime.now(),
-                              builder: (context, child) {
-                                return Theme(
-                                  data: Theme.of(context).copyWith(
-                                    colorScheme: ColorScheme.light(
-                                      primary: Brand.navy,
-                                      onPrimary: Colors.white,
-                                      onSurface: Brand.navy,
-                                    ),
-                                  ),
-                                  child: child!,
-                                );
-                              },
-                            );
-                            if (picked != null) {
-                              model.setGoDate(picked);
-                            }
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(child: _timeField(model: model)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 12),
                 if (kShowTripInsurance) ...[
                   const TripInsuranceOption(),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 12),
                 ],
-                BookingSectionCard(
-                  title: 'Phương thức thanh toán',
-                  icon: _getPaymentMethodIcon(model.paymentMethod),
-                  child: Column(
-                    children: [
-                      _buildPaymentOption(
-                        model: model,
-                        value: 2,
-                        title: 'Thanh toán bằng ví',
-                        icon: Icons.wallet_outlined,
-                        subtitle: 'Trừ vào số dư ví',
-                      ),
-                      _buildPaymentOption(
-                        model: model,
-                        value: 3,
-                        title: 'Trả sau (tiền mặt)',
-                        icon: Icons.payments_outlined,
-                        subtitle: 'Trả khi hoàn thành chuyến',
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 18),
-                if (model.routePreview?.platformVouchersAvailable == true)
-                  BookingSectionCard(
-                    title: 'Ưu đãi',
-                    icon: Icons.local_offer_outlined,
-                    child: PlatformVoucherPicker(
-                      key: ValueKey(_voucherKey(model)),
-                      disabled: _isCreatingRide,
-                      preview: (code, id) => _quoteVoucher(model, code, id),
-                      onBusy: (busy) => setState(() => _checkingVoucherContext = busy ? _voucherKey(model) : null),
-                      onChange: (value) => setState(() {
-                        _voucherContext = _voucherKey(model);
-                        _voucher = value;
-                      }),
-                    ),
-                  ),
-                if (model.routePreview?.platformVouchersAvailable == true)
-                  const SizedBox(height: 18),
-                BookingSectionCard(
-                  title: 'Chi tiết giá',
-                  icon: Icons.receipt_long_outlined,
-                  child: model.isLoadingPrice
-                      ? const Padding(
-                          padding: EdgeInsets.all(20),
-                          child: Center(child: CircularProgressIndicator()),
-                        )
-                      : tripPrice != null
-                      ? Column(
-                          children: [
-                            _buildPriceRow(
-                              'Giá cước gốc',
-                              formatCurrency(model.basePrice ?? 0),
-                            ),
-                            if (model.surcharge != 0) _buildPriceRow(
-                              'Phụ phí ngày lễ',
-                              formatCurrency(model.surcharge),
-                              valueColor: Brand.warning,
-                            ),
-                            if (showQuantityField)
-                              _buildPriceRow(
-                                'Số lượng tính giá',
-                                'x${model.quantity}',
-                              ),
-                            Divider(
-                              height: 28,
-                              color: Brand.navy.withValues(
-                                alpha: 0.28,
-                              ),
-                            ),
-                            CheckoutTotals(
-                              gross: ((voucher?['gross'] as num?) ?? tripPrice) + model.discount,
-                              discount: model.discount + ((voucher?['discount'] as num?) ?? 0),
-                              payable: payable!,
-                            ),
-                          ],
-                        )
-                      : BookingInfoBanner(
-                          text:
-                              model.priceErrorMessage ??
-                              'Chọn đủ điểm đón, điểm đến và giờ để xem giá.',
-                          icon: Icons.info_outline,
-                          color: Brand.warning,
-                        ),
-                ),
+                _buildPaymentSection(model),
+                const SizedBox(height: 12),
+                _buildPriceSection(model, voucher, payable),
               ],
             ),
           ),
         ),
       ),
       bottomNavigationBar: BookingBottomActionBar(
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-          decoration: BoxDecoration(
-            color: Colors.white,
-          ),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 60),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Tổng thanh toán',
-                        style: TextStyle(
-                          color: Brand.inkMuted,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
+        hideWhenKeyboardOpen: true,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Tổng thanh toán',
+                      style: TextStyle(
+                        color: Brand.inkMuted,
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        payable != null ? formatCurrency(payable.toDouble()) : '--',
+                        maxLines: 1,
+                        style: const TextStyle(
+                          color: Brand.navy,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.2,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          payable != null
-                              ? formatCurrency(payable.toDouble())
-                              : '--',
-                          maxLines: 1,
-                          style: const TextStyle(
-                            color: Brand.navy,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Expanded(
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: isBusy ? null : Brand.ctaShadow,
+                  ),
                   child: ElevatedButton(
-                    onPressed: _isCalculatingPrice || _isCreatingRide || model.isLoadingPrice || _checkingVoucherContext == _voucherKey(model)
-                        ? null
-                        : () => _handleCreateRide(model),
+                    onPressed: isBusy ? null : () => _handleCreateRide(model),
                     style: ElevatedButton.styleFrom(
-                      minimumSize: const Size(double.infinity, 56),
+                      minimumSize: const Size(double.infinity, 54),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                     ),
                     child: _isCalculatingPrice || _isCreatingRide
                         ? const SizedBox(
@@ -1171,11 +1102,18 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                               color: Colors.white,
                             ),
                           )
-                        : const Text('Đặt xe'),
+                        : const Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text('Đặt xe'),
+                              SizedBox(width: 6),
+                              Icon(Icons.arrow_forward_rounded, size: 20),
+                            ],
+                          ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -1193,14 +1131,14 @@ class _QuantityButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: Brand.b50,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(12),
         child: SizedBox(
-          width: 52,
-          height: 48,
-          child: Icon(icon, color: Brand.navy),
+          width: 44,
+          height: 44,
+          child: Icon(icon, color: Brand.navy, size: 22),
         ),
       ),
     );

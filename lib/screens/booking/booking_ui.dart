@@ -32,14 +32,18 @@ class BookingKeyboardDismissArea extends StatelessWidget {
 }
 
 /// Thanh hành động đáy: nền trắng, bóng nhẹ, tự đẩy lên khi bàn phím mở.
+/// [hideWhenKeyboardOpen] thu gọn thanh khi đang gõ để vùng nhập liệu rộng hơn;
+/// thanh hiện lại ngay khi bàn phím đóng.
 class BookingBottomActionBar extends StatelessWidget {
   final Widget child;
+  final bool hideWhenKeyboardOpen;
 
-  const BookingBottomActionBar({super.key, required this.child});
+  const BookingBottomActionBar({super.key, required this.child, this.hideWhenKeyboardOpen = false});
 
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    if (hideWhenKeyboardOpen && bottomInset > 0) return const SizedBox.shrink();
     return AnimatedPadding(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
@@ -103,12 +107,16 @@ class BookingStepHero extends StatelessWidget {
   }
 }
 
+/// Thẻ nhóm thông tin trong luồng đặt xe.
+/// [step] hiển thị số thứ tự thao tác (1, 2, 3…) thay cho icon để người dùng thấy rõ trình tự.
 class BookingSectionCard extends StatelessWidget {
   final String title;
   final String? subtitle;
   final IconData icon;
   final Color? accentColor;
   final Widget child;
+  final int? step;
+  final Widget? trailing;
 
   const BookingSectionCard({
     super.key,
@@ -117,20 +125,23 @@ class BookingSectionCard extends StatelessWidget {
     required this.child,
     this.subtitle,
     this.accentColor,
+    this.step,
+    this.trailing,
   });
 
   @override
   Widget build(BuildContext context) {
     return BrandCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(children: [
-            IconTile(icon, size: 40),
-            const SizedBox(width: 12),
+            if (step != null) BookingStepBadge(step!) else IconTile(icon, size: 32, radius: 10),
+            const SizedBox(width: 10),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+                Text(title, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
                 if (subtitle != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
@@ -138,13 +149,96 @@ class BookingSectionCard extends StatelessWidget {
                   ),
               ]),
             ),
+            if (trailing != null) trailing!,
           ]),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           child,
         ],
       ),
     );
   }
+}
+
+/// Huy hiệu số bước tròn navy.
+class BookingStepBadge extends StatelessWidget {
+  final int step;
+  const BookingStepBadge(this.step, {super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 26,
+        height: 26,
+        alignment: Alignment.center,
+        decoration: const BoxDecoration(color: Brand.navy, shape: BoxShape.circle),
+        child: Text('$step', style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800)),
+      );
+}
+
+/// Ô chọn (ngày, giờ…) có giao diện giống ô nhập liệu, mở picker khi chạm.
+class BookingPickerField extends StatelessWidget {
+  final String label;
+  final String? value;
+  final String hint;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const BookingPickerField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.hint,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final hasValue = value != null && value!.isNotEmpty;
+    return Semantics(
+      button: true,
+      label: label,
+      value: value,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(14),
+        child: InputDecorator(
+          isEmpty: !hasValue,
+          decoration: InputDecoration(
+            labelText: label,
+            hintText: hint,
+            floatingLabelBehavior: FloatingLabelBehavior.always,
+            prefixIcon: Icon(icon, size: 20, color: Brand.navy),
+            prefixIconConstraints: const BoxConstraints(minWidth: 42, minHeight: 40),
+            contentPadding: const EdgeInsets.fromLTRB(4, 16, 12, 16),
+          ),
+          child: Text(
+            hasValue ? value! : '',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(color: Brand.ink, fontSize: 15.5, fontWeight: FontWeight.w700),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Minh hoạ nhẹ (xe + lộ trình, tông navy) dùng cho đặt xe / chi tiết chuyến.
+class BookingIllustration extends StatelessWidget {
+  final double width;
+  const BookingIllustration({super.key, this.width = 160});
+
+  static const String asset = 'lib/assets/illustrations/order_route.png';
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+        asset,
+        width: width,
+        height: width * 0.75,
+        fit: BoxFit.contain,
+        excludeFromSemantics: true,
+        errorBuilder: (_, _, _) => SizedBox(width: width, height: width * 0.75),
+      );
 }
 
 /// Tone theo màu cũ được truyền vào: đỏ → lỗi, xanh lá → thành công, màu khác → cảnh báo, không truyền → thông tin.

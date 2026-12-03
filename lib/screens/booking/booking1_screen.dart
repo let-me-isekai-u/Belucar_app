@@ -39,6 +39,13 @@ class _Booking1ScreenState extends State<Booking1Screen> {
         setState(() => _isPickupActive = false);
       }
     });
+    _pickupFocusNode.addListener(_onFocusChanged);
+    _dropFocusNode.addListener(_onFocusChanged);
+  }
+
+  /// Vẽ lại để cập nhật trạng thái focus (nền + viền) của ô địa chỉ.
+  void _onFocusChanged() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -54,31 +61,26 @@ class _Booking1ScreenState extends State<Booking1Screen> {
     required IconData icon,
     required Color iconColor,
     Widget? suffixIcon,
+    bool focused = false,
   }) {
+    OutlineInputBorder border(Color color, [double width = 1.2]) => OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide(color: color, width: width),
+        );
     return InputDecoration(
       hintText: hint,
       filled: true,
-      fillColor: Colors.white,
-      hintStyle: const TextStyle(color: Brand.inkSubtle),
+      // Ô đang nhập: nền trắng + viền navy; ô còn lại: nền xám nhạt, không viền để bớt rối.
+      fillColor: focused ? Colors.white : Brand.canvas,
+      hintStyle: const TextStyle(color: Brand.inkSubtle, fontWeight: FontWeight.w500),
       prefixIcon: Icon(icon, color: iconColor, size: 20),
+      prefixIconConstraints: const BoxConstraints(minWidth: 44, minHeight: 44),
       suffixIcon: suffixIcon,
       isDense: true,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Brand.line),
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: const BorderSide(color: Brand.line),
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide(
-          color: Brand.navy,
-          width: 1.6,
-        ),
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      border: border(Colors.transparent),
+      enabledBorder: border(Colors.transparent),
+      focusedBorder: border(Brand.navy, 1.6),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
     );
   }
 
@@ -145,6 +147,15 @@ class _Booking1ScreenState extends State<Booking1Screen> {
     return TextField(
       controller: controller,
       focusNode: focusNode,
+      textInputAction: isPickup ? TextInputAction.next : TextInputAction.done,
+      onSubmitted: (_) {
+        if (isPickup) {
+          _dropFocusNode.requestFocus();
+        } else {
+          _dropFocusNode.unfocus();
+          _maybeAutoAdvance(model);
+        }
+      },
       onTap: () => setState(() => _isPickupActive = isPickup),
       onChanged: (value) {
         setState(() => _isPickupActive = isPickup);
@@ -164,6 +175,7 @@ class _Booking1ScreenState extends State<Booking1Screen> {
         hint: hint,
         icon: icon,
         iconColor: iconColor,
+        focused: focusNode.hasFocus,
         suffixIcon: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -212,10 +224,11 @@ class _Booking1ScreenState extends State<Booking1Screen> {
     return Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxHeight: 360),
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Brand.line),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: Brand.cardShadow,
       ),
       child: ListView.separated(
         physics: const BouncingScrollPhysics(),
@@ -224,7 +237,7 @@ class _Booking1ScreenState extends State<Booking1Screen> {
         padding: const EdgeInsets.symmetric(vertical: 8),
         itemCount: suggestions.length,
         separatorBuilder: (_, _) =>
-            const Divider(height: 1, color: Brand.lineSoft),
+            const Divider(height: 1, indent: 56, color: Brand.lineSoft),
         itemBuilder: (context, index) {
           final suggestion = suggestions[index];
           return ListTile(
@@ -239,22 +252,24 @@ class _Booking1ScreenState extends State<Booking1Screen> {
               }
               _maybeAutoAdvance(model);
             },
-            leading: Icon(
-              Icons.location_on_outlined,
-              color: Brand.navy,
-            ),
+            minLeadingWidth: 0,
+            leading: const IconTile(Icons.location_on_outlined, size: 32, radius: 10),
             title: Text(
               suggestion.primaryText,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: Brand.navy,
+                color: Brand.ink,
                 fontWeight: FontWeight.w700,
-                fontSize: 15.5,
+                fontSize: 15,
               ),
             ),
             subtitle: suggestion.secondaryText.isEmpty
                 ? null
                 : Text(
                     suggestion.secondaryText,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
                       color: Brand.inkMuted,
                       fontSize: 12.5,
@@ -271,19 +286,15 @@ class _Booking1ScreenState extends State<Booking1Screen> {
     required String title,
     required IconData icon,
   }) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: Brand.navy),
-        const SizedBox(width: 8),
-        Text(
-          title,
-          style: const TextStyle(
-            color: Brand.navy,
-            fontWeight: FontWeight.w800,
-            fontSize: 15,
-          ),
-        ),
-      ],
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Row(
+        children: [
+          Icon(icon, size: 16, color: Brand.inkMuted),
+          const SizedBox(width: 6),
+          FieldLabel(title),
+        ],
+      ),
     );
   }
 
@@ -294,7 +305,7 @@ class _Booking1ScreenState extends State<Booking1Screen> {
   ) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () {
           dismissBookingKeyboard();
@@ -305,61 +316,39 @@ class _Booking1ScreenState extends State<Booking1Screen> {
           setState(() => _isPickupActive = false);
           _maybeAutoAdvance(model);
         },
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.fromLTRB(12, 12, 8, 12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Brand.line),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Brand.lineSoft),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    width: 34,
-                    height: 34,
-                    decoration: BoxDecoration(
-                      color: Brand.navy.withValues(
-                        alpha: 0.14,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(
-                      Icons.route_rounded,
-                      size: 18,
+              const IconTile(Icons.route_rounded, size: 36, radius: 10),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildRoutePointLine(
+                      icon: Icons.trip_origin_rounded,
                       color: Brand.navy,
+                      text: route.pickup.title,
                     ),
-                  ),
-                  const Spacer(),
-                  Icon(
-                    Icons.arrow_outward_rounded,
-                    size: 18,
-                    color: Brand.navy,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _buildRoutePointLine(
-                icon: Icons.trip_origin_rounded,
-                color: Brand.navy,
-                text: route.pickup.title,
-              ),
-              const SizedBox(height: 8),
-              Padding(
-                padding: const EdgeInsets.only(left: 8),
-                child: Container(
-                  width: 1.5,
-                  height: 14,
-                  color: const Color(0x1A041565),
+                    const SizedBox(height: 6),
+                    _buildRoutePointLine(
+                      icon: Icons.location_on_rounded,
+                      color: Brand.b400,
+                      text: route.drop.title,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 8),
-              _buildRoutePointLine(
-                icon: Icons.location_on_rounded,
-                color: Brand.success,
-                text: route.drop.title,
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 22,
+                color: Brand.inkSubtle,
               ),
             ],
           ),
@@ -375,7 +364,7 @@ class _Booking1ScreenState extends State<Booking1Screen> {
   }) {
     return Row(
       children: [
-        Icon(icon, size: 16, color: color),
+        Icon(icon, size: 14, color: color),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
@@ -383,8 +372,9 @@ class _Booking1ScreenState extends State<Booking1Screen> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Brand.navy,
-              fontWeight: FontWeight.w700,
+              color: Brand.ink,
+              fontWeight: FontWeight.w600,
+              fontSize: 14,
             ),
           ),
         ),
@@ -400,7 +390,7 @@ class _Booking1ScreenState extends State<Booking1Screen> {
   }) {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () {
           dismissBookingKeyboard();
@@ -413,29 +403,21 @@ class _Booking1ScreenState extends State<Booking1Screen> {
           }
           _maybeAutoAdvance(model);
         },
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.fromLTRB(12, 10, 4, 10),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Brand.line),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: Brand.lineSoft),
           ),
           child: Row(
             children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: Brand.navy.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(
-                  isFavorite ? Icons.favorite_rounded : Icons.history_rounded,
-                  color: Brand.navy,
-                  size: 19,
-                ),
+              IconTile(
+                isFavorite ? Icons.favorite_rounded : Icons.history_rounded,
+                size: 36,
+                radius: 10,
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -445,8 +427,9 @@ class _Booking1ScreenState extends State<Booking1Screen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Brand.navy,
+                        color: Brand.ink,
                         fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
                       ),
                     ),
                     if (place.subtitle.isNotEmpty) ...[
@@ -508,7 +491,10 @@ class _Booking1ScreenState extends State<Booking1Screen> {
     if (model.recentRoutes.isEmpty &&
         model.favoritePlaces.isEmpty &&
         model.recentPlaces.isEmpty) {
-      return const SizedBox.shrink();
+      return const Padding(
+        padding: EdgeInsets.only(top: 32),
+        child: Center(child: BookingIllustration(width: 180)),
+      );
     }
 
     return Column(
@@ -520,29 +506,29 @@ class _Booking1ScreenState extends State<Booking1Screen> {
             title: 'Tuyến quen',
             icon: Icons.route_rounded,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           ...model.recentRoutes
               .take(3)
               .map(
                 (route) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: _buildRouteCard(context, route, model),
                 ),
               ),
         ],
         if (model.favoritePlaces.isNotEmpty) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           _buildSavedCollectionHeader(
             context: context,
             title: 'Yêu thích',
             icon: Icons.favorite_rounded,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           ...model.favoritePlaces
               .take(4)
               .map(
                 (place) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: _buildSavedPlaceCard(
                     context,
                     place,
@@ -553,18 +539,18 @@ class _Booking1ScreenState extends State<Booking1Screen> {
               ),
         ],
         if (model.recentPlaces.isNotEmpty) ...[
-          const SizedBox(height: 4),
+          const SizedBox(height: 8),
           _buildSavedCollectionHeader(
             context: context,
             title: 'Gần đây',
             icon: Icons.history_rounded,
           ),
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           ...model.recentPlaces
               .take(4)
               .map(
                 (place) => Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: _buildSavedPlaceCard(
                     context,
                     place,
@@ -659,12 +645,18 @@ class _Booking1ScreenState extends State<Booking1Screen> {
             padding: const EdgeInsets.only(right: 8),
             child: TextButton(
               onPressed: _isNavigatingNext ? null : () => _goNext(model),
-              child: Text(
+              style: TextButton.styleFrom(
+                backgroundColor: Brand.b50,
+                foregroundColor: Brand.navy,
+                minimumSize: const Size(44, 38),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              child: const Text(
                 'Tiếp theo',
                 style: TextStyle(
-                  color: Brand.navy,
                   fontWeight: FontWeight.w800,
-                  fontSize: 15,
+                  fontSize: 14.5,
                 ),
               ),
             ),
@@ -728,7 +720,7 @@ class _Booking1ScreenState extends State<Booking1Screen> {
                   ),
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
                   child: ConstrainedBox(
                     constraints: BoxConstraints(
                       minHeight: constraints.maxHeight,
@@ -736,20 +728,11 @@ class _Booking1ScreenState extends State<Booking1Screen> {
                     child: Column(
                       children: [
                         Container(
-                          padding: const EdgeInsets.fromLTRB(10, 10, 10, 8),
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: const Color(0x1A041565),
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0x1A041565),
-                                blurRadius: 18,
-                                offset: const Offset(0, 8),
-                              ),
-                            ],
+                            borderRadius: BorderRadius.circular(20),
+                            boxShadow: Brand.cardShadow,
                           ),
                           child: Row(
                             children: [
@@ -777,7 +760,7 @@ class _Booking1ScreenState extends State<Booking1Screen> {
                                       controller: model.dropAddressController,
                                       hint: 'Điểm đến',
                                       icon: Icons.place_rounded,
-                                      iconColor: Brand.lane500,
+                                      iconColor: Brand.b400,
                                       isLoading: !_isPickupActive && activeLoading,
                                       onClearSelection: model.clearDropSelection,
                                     ),
@@ -787,7 +770,11 @@ class _Booking1ScreenState extends State<Booking1Screen> {
                               const SizedBox(width: 8),
                               IconButton(
                                 tooltip: 'Đảo chiều',
-                                style: IconButton.styleFrom(backgroundColor: Brand.b50, fixedSize: const Size(44, 44)),
+                                style: IconButton.styleFrom(
+                                  backgroundColor: Brand.b50,
+                                  fixedSize: const Size(44, 44),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                ),
                                 onPressed: () {
                                   model.swapRoutePoints();
                                   _maybeAutoAdvance(model);
@@ -797,14 +784,14 @@ class _Booking1ScreenState extends State<Booking1Screen> {
                             ],
                           ),
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 12),
                         _buildSuggestionList(context, model),
                         if ((_isPickupActive
                                     ? model.pickupSuggestions
                                     : model.dropSuggestions)
                                 .isNotEmpty ==
                             false) ...[
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 16),
                           _buildSavedCollections(context, model),
                         ],
                       ],
