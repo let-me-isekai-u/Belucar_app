@@ -1,4 +1,10 @@
 PODS:
+  - FBAEMKit (19.0.0):
+    - FBSDKCoreKit_Basics (= 19.0.0)
+  - FBSDKCoreKit (19.0.0):
+    - FBAEMKit (= 19.0.0)
+    - FBSDKCoreKit_Basics (= 19.0.0)
+  - FBSDKCoreKit_Basics (19.0.0)
   - Firebase/CoreOnly (12.6.0):
     - FirebaseCore (~> 12.6.0)
   - Firebase/Messaging (12.6.0):
@@ -87,6 +93,7 @@ PODS:
     - FlutterMacOS
 
 DEPENDENCIES:
+  - FBSDKCoreKit (= 19.0.0)
   - firebase_core (from `.symlinks/plugins/firebase_core/ios`)
   - firebase_messaging (from `.symlinks/plugins/firebase_messaging/ios`)
   - Flutter (from `Flutter`)
@@ -101,6 +108,9 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
+    - FBAEMKit
+    - FBSDKCoreKit
+    - FBSDKCoreKit_Basics
     - Firebase
     - FirebaseCore
     - FirebaseCoreInternal
@@ -136,6 +146,9 @@ EXTERNAL SOURCES:
     :path: ".symlinks/plugins/video_player_avfoundation/darwin"
 
 SPEC CHECKSUMS:
+  FBAEMKit: feeb39dc63c2de0ce729b642749766f872bb5cae
+  FBSDKCoreKit: 8ab2f41763606700686aff3dde1f997e3e7669c8
+  FBSDKCoreKit_Basics: 89dc0713ac15ffd0b2cf22a05bbf083eb426d6da
   Firebase: a451a7b61536298fd5cbfe3a746fd40443a50679
   firebase_core: ba00a168e719694f38960502ceb560285603d073
   firebase_messaging: bf0e29321927edc02a563c984dbfa5b063864b15
@@ -157,6 +170,6 @@ SPEC CHECKSUMS:
   url_launcher_ios: 7a95fa5b60cc718a708b8f2966718e93db0cef1b
   video_player_avfoundation: 2cef49524dd1f16c5300b9cd6efd9611ce03639b
 
-PODFILE CHECKSUM: 55cc9d5317a21569ee93524302bfa5dfe866db8b
+PODFILE CHECKSUM: 425497b5413b41240400ceacc702af10dec52bdb
 
 COCOAPODS: 1.16.2

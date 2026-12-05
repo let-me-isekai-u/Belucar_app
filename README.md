@@ -1,5 +1,7 @@
 # belucar_app
 
+[Cấu hình Meta App Events cho quảng cáo lượt cài đặt](docs/meta-app-install-ads.md)
+
 A new Flutter project.
 
 ## Getting Started

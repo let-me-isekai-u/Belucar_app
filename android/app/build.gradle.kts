@@ -15,6 +15,22 @@ if (keystorePropertiesFile.exists()) {
     keystoreProperties.load(FileInputStream(keystorePropertiesFile))
 }
 
+val metaProperties = Properties()
+providers.fileContents(rootProject.layout.projectDirectory.file("meta.local.properties")).asText.orNull
+    ?.reader()?.use { metaProperties.load(it) }
+
+val metaAppId = providers.environmentVariable("META_APP_ID")
+    .orElse(providers.gradleProperty("META_APP_ID"))
+    .orElse(metaProperties.getProperty("META_APP_ID", "")).get().trim()
+val metaClientToken = providers.environmentVariable("META_CLIENT_TOKEN")
+    .orElse(providers.gradleProperty("META_CLIENT_TOKEN"))
+    .orElse(metaProperties.getProperty("META_CLIENT_TOKEN", "")).get().trim()
+val metaEventsEnabled = metaAppId.isNotEmpty() || metaClientToken.isNotEmpty()
+require(!metaEventsEnabled || (metaAppId.matches(Regex("[0-9]+")) &&
+    metaClientToken.matches(Regex("[A-Za-z0-9]+")))) {
+    "Configure both META_APP_ID and META_CLIENT_TOKEN for Meta App Events."
+}
+
 android {
     namespace = "com.belucar.beluga"
     compileSdk = flutter.compileSdkVersion
@@ -39,6 +55,9 @@ android {
         targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        resValue("string", "meta_app_id", metaAppId)
+        resValue("string", "meta_client_token", metaClientToken)
+        manifestPlaceholders["metaEventsEnabled"] = metaEventsEnabled.toString()
     }
 
     signingConfigs {
@@ -60,6 +79,7 @@ android {
 }
 
 dependencies {
+    implementation("com.facebook.android:facebook-core:19.0.1")
     // 🔥 Bổ sung dòng này
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }
