@@ -20,12 +20,7 @@ META_CLIENT_TOKEN=<Client Token>
 
 Build Android bằng `flutter build appbundle --release` với phiên bản và số build cao hơn bản mới nhất trên Play Console.
 
-Đặt cấu hình iOS trong `ios/Flutter/Meta.local.xcconfig`. Debug, Profile và Release đều đọc tệp này. Git bỏ qua tệp cấu hình.
-
-```xcconfig
-META_APP_ID = <App ID>
-META_CLIENT_TOKEN = <Client Token>
-```
+Cấu hình iOS đã có trong repo tại `ios/Flutter/Meta.local.xcconfig`. Debug, Profile và Release đều đọc tệp này khi build.
 
 Chạy `flutter pub get`, `cd ios && pod install`, rồi về thư mục gốc và build IPA với Xcode theo quy trình ký phát hành hiện tại.
 
