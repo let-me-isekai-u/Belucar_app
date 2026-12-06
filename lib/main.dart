@@ -1,3 +1,5 @@
+import 'package:firebase_analytics/firebase_analytics.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -22,7 +24,21 @@ void main() async {
 
   await SharedPreferences.getInstance();
 
-  runApp(const BelucarApp());
+  final analyticsObserver =
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS
+      ? FirebaseAnalyticsObserver(
+          analytics: FirebaseAnalytics.instance,
+          nameExtractor: (settings) => switch (settings.name) {
+            '/splash' => 'splash',
+            '/login' => 'login',
+            '/home' => 'home',
+            '/register' => 'register',
+            '/forgot_password' => 'forgot_password',
+            _ => null,
+          },
+        )
+      : null;
+  runApp(BelucarApp(analyticsObserver: analyticsObserver));
 }
 
 final _navigatorKey = GlobalKey<NavigatorState>();
@@ -44,7 +60,9 @@ class _SessionRouteObserver extends NavigatorObserver {
 }
 
 class BelucarApp extends StatefulWidget {
-  const BelucarApp({super.key});
+  const BelucarApp({super.key, this.analyticsObserver});
+
+  final NavigatorObserver? analyticsObserver;
 
   @override
   State<BelucarApp> createState() => _BelucarAppState();
@@ -91,7 +109,7 @@ class _BelucarAppState extends State<BelucarApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp(
       navigatorKey: _navigatorKey,
-      navigatorObservers: [_sessionObserver],
+      navigatorObservers: [_sessionObserver, ?widget.analyticsObserver],
       debugShowCheckedModeBanner: false,
       title: 'Xe Đông Dương',
       theme: AppTheme.theme,

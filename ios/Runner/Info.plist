@@ -38,6 +38,15 @@
 	<false/>
 	<key>FBSDKAutoLogProductImprovementEnabled</key>
 	<false/>
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<true/>
+	<key>FirebaseAutomaticScreenReportingEnabled</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
+	<!-- AppDelegate registers the install with SKAdNetwork. -->
+	<key>GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED</key>
+	<false/>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Cho phép Xe Đông Dương đo hiệu quả quảng cáo Facebook dẫn đến lượt cài đặt ứng dụng.</string>
 	<key>LSApplicationCategoryType</key>

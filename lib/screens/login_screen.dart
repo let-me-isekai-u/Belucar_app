@@ -86,7 +86,10 @@ class _LoginScreenState extends State<LoginScreen> {
           if (!mounted) return;
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(builder: (_) => const HomeScreen()),
+            MaterialPageRoute(
+              settings: const RouteSettings(name: '/home'),
+              builder: (_) => const HomeScreen(),
+            ),
           );
         } catch (_) {
           _showSnack('Lỗi dữ liệu từ server');
@@ -112,14 +115,20 @@ class _LoginScreenState extends State<LoginScreen> {
   void _goToRegister() {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/register'),
+        builder: (_) => const RegisterScreen(),
+      ),
     );
   }
 
   void _goToForgotPassword() {
     Navigator.push(
       context,
-      MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+      MaterialPageRoute(
+        settings: const RouteSettings(name: '/forgot_password'),
+        builder: (_) => const ForgotPasswordScreen(),
+      ),
     );
   }
 

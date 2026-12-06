@@ -22,15 +22,13 @@ import UIKit
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    if hasMetaConfiguration {
-      // Register the install through the OS independently of the ATT decision.
-      if #available(iOS 16.1, *) {
-        SKAdNetwork.updatePostbackConversionValue(0, coarseValue: .low, completionHandler: nil)
-      } else if #available(iOS 15.4, *) {
-        SKAdNetwork.updatePostbackConversionValue(0, completionHandler: nil)
-      } else {
-        SKAdNetwork.registerAppForAdNetworkAttribution()
-      }
+    // Register once through the OS for both ad networks, independently of ATT.
+    if #available(iOS 16.1, *) {
+      SKAdNetwork.updatePostbackConversionValue(0, coarseValue: .low, completionHandler: nil)
+    } else if #available(iOS 15.4, *) {
+      SKAdNetwork.updatePostbackConversionValue(0, completionHandler: nil)
+    } else {
+      SKAdNetwork.registerAppForAdNetworkAttribution()
     }
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
