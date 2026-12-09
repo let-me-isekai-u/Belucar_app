@@ -277,12 +277,17 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
               SliverToBoxAdapter(
                 child: Stack(
                   children: [
-                    Container(
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
                       height: 250 + MediaQuery.of(context).padding.top,
-                      color: Brand.navy,
+                      child: const ColoredBox(color: Brand.navy),
+                    ),
+                    Padding(
                       padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 8, 16, 0),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           Row(
                             children: [
@@ -325,7 +330,8 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                                       }),
                                       child: AnimatedContainer(
                                         duration: const Duration(milliseconds: 180),
-                                        height: 44,
+                                        constraints: const BoxConstraints(minHeight: 44),
+                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
                                         alignment: Alignment.center,
                                         decoration: BoxDecoration(
                                           color: _category == value ? Colors.white : Colors.transparent,
@@ -333,6 +339,7 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                                         ),
                                         child: Text(
                                           label,
+                                          textAlign: TextAlign.center,
                                           style: TextStyle(
                                             color: _category == value ? Brand.navy : Brand.b100,
                                             fontWeight: _category == value ? FontWeight.w700 : FontWeight.w600,
@@ -345,144 +352,142 @@ class _CarrierSearchScreenState extends State<CarrierSearchScreen> {
                               ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(16, MediaQuery.of(context).padding.top + 136, 16, 0),
-                      child: Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
-                          boxShadow: const [BoxShadow(color: Color(0x29041565), blurRadius: 40, offset: Offset(0, 12))],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Stack(
+                          const SizedBox(height: 18),
+                          Container(
+                            padding: const EdgeInsets.all(16),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(22),
+                              boxShadow: const [BoxShadow(color: Color(0x29041565), blurRadius: 40, offset: Offset(0, 12))],
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: Brand.line, width: 1.5),
-                                  ),
-                                  child: Column(
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-                                        child: Row(
-                                          children: [
-                                            const PickupDot(size: 11, hollow: true),
-                                            const SizedBox(width: 12),
-                                            Expanded(child: _placeInput(from: true)),
-                                          ],
-                                        ),
+                                Stack(
+                                  children: [
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(color: Brand.line, width: 1.5),
                                       ),
-                                      const Divider(height: 1.5, thickness: 1.5, color: Brand.line),
-                                      Padding(
-                                        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
-                                        child: Row(
-                                          children: [
-                                            const DropoffDot(size: 11),
-                                            const SizedBox(width: 12),
-                                            Expanded(child: _placeInput(from: false)),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Positioned(
-                                  right: 12,
-                                  top: 0,
-                                  bottom: 0,
-                                  child: Center(
-                                    child: Material(
-                                      color: Colors.white,
-                                      shape: const CircleBorder(side: BorderSide(color: Brand.line, width: 1.5)),
-                                      child: IconButton(
-                                        tooltip: 'Đảo chiều điểm đi và điểm đến',
-                                        onPressed: _swap,
-                                        icon: const Icon(Icons.swap_vert_rounded, color: Brand.navy),
+                                      child: Column(
+                                        children: [
+                                          Padding(
+                                            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                                            child: Row(
+                                              children: [
+                                                const PickupDot(size: 11, hollow: true),
+                                                const SizedBox(width: 12),
+                                                Expanded(child: _placeInput(from: true)),
+                                              ],
+                                            ),
+                                          ),
+                                          const Divider(height: 1.5, thickness: 1.5, color: Brand.line),
+                                          Padding(
+                                            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                                            child: Row(
+                                              children: [
+                                                const DropoffDot(size: 11),
+                                                const SizedBox(width: 12),
+                                                Expanded(child: _placeInput(from: false)),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            if (_suggestions.isNotEmpty)
-                              Container(
-                                margin: const EdgeInsets.only(top: 8),
-                                decoration: BoxDecoration(color: Brand.canvas, borderRadius: BorderRadius.circular(14)),
-                                child: Column(
-                                  children: [
-                                    for (final p in _suggestions.take(6))
-                                      ListTile(
-                                        dense: true,
-                                        leading: const Icon(Icons.place_outlined, color: Brand.navy),
-                                        title: Text(
-                                          '${p['display'] ?? p['name'] ?? p['address'] ?? ''}',
-                                          maxLines: 2,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: const TextStyle(fontWeight: FontWeight.w600),
+                                    Positioned(
+                                      right: 12,
+                                      top: 0,
+                                      bottom: 0,
+                                      child: Center(
+                                        child: Material(
+                                          color: Colors.white,
+                                          shape: const CircleBorder(side: BorderSide(color: Brand.line, width: 1.5)),
+                                          child: IconButton(
+                                            tooltip: 'Đảo chiều điểm đi và điểm đến',
+                                            onPressed: _swap,
+                                            icon: const Icon(Icons.swap_vert_rounded, color: Brand.navy),
+                                          ),
                                         ),
-                                        onTap: () => _pick(p),
                                       ),
+                                    ),
                                   ],
                                 ),
-                              ),
-                            const SizedBox(height: 12),
-                            Row(
-                              children: [
-                                dateBtn(today, 'Hôm nay'),
-                                const SizedBox(width: 8),
-                                dateBtn(tomorrow, 'Ngày mai'),
-                                const SizedBox(width: 8),
-                                SelectTile(
-                                  selected: custom,
-                                  padding: EdgeInsets.symmetric(horizontal: custom ? 10 : 14, vertical: custom ? 9 : 14),
-                                  onTap: _pickDate,
-                                  child: custom
-                                      ? Column(
-                                          children: [
-                                            const Text(
-                                              'Ngày đi',
-                                              style: TextStyle(fontSize: Brand.minReadable, fontWeight: FontWeight.w600, color: Brand.navy),
-                                            ),
-                                            Text(
-                                              DateFormat('dd/MM').format(_date),
-                                              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.navy),
-                                            ),
-                                          ],
-                                        )
-                                      : const Icon(Icons.calendar_month_rounded, color: Brand.navy, semanticLabel: 'Chọn ngày khác'),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 12),
-                            Container(
-                              padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
-                              decoration: BoxDecoration(color: Brand.canvas, borderRadius: BorderRadius.circular(14)),
-                              child: Row(
-                                children: [
-                                  Expanded(
+                                if (_suggestions.isNotEmpty)
+                                  Container(
+                                    margin: const EdgeInsets.only(top: 8),
+                                    decoration: BoxDecoration(color: Brand.canvas, borderRadius: BorderRadius.circular(14)),
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        const FieldLabel('Số khách'),
-                                        Text('$_pax người', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                                        for (final p in _suggestions.take(6))
+                                          ListTile(
+                                            dense: true,
+                                            leading: const Icon(Icons.place_outlined, color: Brand.navy),
+                                            title: Text(
+                                              '${p['display'] ?? p['name'] ?? p['address'] ?? ''}',
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(fontWeight: FontWeight.w600),
+                                            ),
+                                            onTap: () => _pick(p),
+                                          ),
                                       ],
                                     ),
                                   ),
-                                  QtyStepper(value: _pax, onChanged: (v) => setState(() => _pax = v)),
-                                ],
-                              ),
+                                const SizedBox(height: 12),
+                                Row(
+                                  children: [
+                                    dateBtn(today, 'Hôm nay'),
+                                    const SizedBox(width: 8),
+                                    dateBtn(tomorrow, 'Ngày mai'),
+                                    const SizedBox(width: 8),
+                                    SelectTile(
+                                      selected: custom,
+                                      padding: EdgeInsets.symmetric(horizontal: custom ? 10 : 14, vertical: custom ? 9 : 14),
+                                      onTap: _pickDate,
+                                      child: custom
+                                          ? Column(
+                                              children: [
+                                                const Text(
+                                                  'Ngày đi',
+                                                  style: TextStyle(fontSize: Brand.minReadable, fontWeight: FontWeight.w600, color: Brand.navy),
+                                                ),
+                                                Text(
+                                                  DateFormat('dd/MM').format(_date),
+                                                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Brand.navy),
+                                                ),
+                                              ],
+                                            )
+                                          : const Icon(Icons.calendar_month_rounded, color: Brand.navy, semanticLabel: 'Chọn ngày khác'),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.fromLTRB(14, 4, 4, 4),
+                                  decoration: BoxDecoration(color: Brand.canvas, borderRadius: BorderRadius.circular(14)),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          children: [
+                                            const FieldLabel('Số khách'),
+                                            Text('$_pax người', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                                          ],
+                                        ),
+                                      ),
+                                      QtyStepper(value: _pax, onChanged: (v) => setState(() => _pax = v)),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 14),
+                                PrimaryCta(label: 'Tìm chuyến', icon: Icons.search_rounded, loading: _loading, onPressed: _search),
+                              ],
                             ),
-                            const SizedBox(height: 14),
-                            PrimaryCta(label: 'Tìm chuyến', icon: Icons.search_rounded, loading: _loading, onPressed: _search),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -1502,7 +1507,7 @@ class _TrackingView extends StatelessWidget {
                     interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
                   ),
                   children: [
-                    trackAsiaTileLayer(),
+                    const TrackAsiaBasemap(noticeTop: 62),
                     PolylineLayer(
                       polylines: [Polyline(points: stops.map(at).toList(), strokeWidth: 4, color: Brand.navy.withValues(alpha: 0.55))],
                     ),
@@ -1537,7 +1542,6 @@ class _TrackingView extends StatelessWidget {
                         if (vehicle != null) Marker(point: vehicle, width: 38, height: 38, child: const VehicleMarker(size: 36)),
                       ],
                     ),
-                    trackAsiaAttribution(),
                   ],
                 ),
                 Positioned(

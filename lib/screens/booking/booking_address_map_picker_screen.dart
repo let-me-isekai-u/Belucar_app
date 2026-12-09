@@ -1,4 +1,3 @@
-import '../../config/map_config.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -6,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart' as latlng;
 
+import '../../config/map_config.dart';
 import '../../models/location_models.dart';
 import '../../services/api_service.dart';
 import '../../ui/ui.dart';
@@ -35,6 +35,8 @@ class _BookingAddressMapPickerScreenState
     21.028511,
     105.804817,
   );
+  // Allow a street-level snap, while rejecting distant fallbacks from geocoding.
+  static const double _maxAddressDistanceMeters = 1000;
 
   final MapController _mapController = MapController();
 
@@ -66,7 +68,8 @@ class _BookingAddressMapPickerScreenState
 
   latlng.LatLng _initialCenter() {
     final point = widget.initialPoint;
-    if (point != null && point.isCoordinates &&
+    if (point != null &&
+        point.isCoordinates &&
         isValidMapCoordinate(point.lat, point.lng)) {
       return latlng.LatLng(point.lat!, point.lng!);
     }
@@ -120,7 +123,9 @@ class _BookingAddressMapPickerScreenState
 
   void _locationSnack(String message) {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _tryMoveToCurrentLocation() async {
@@ -153,7 +158,9 @@ class _BookingAddressMapPickerScreenState
       if (!mounted) return;
       if (permission != LocationPermission.whileInUse &&
           permission != LocationPermission.always) {
-        _locationSnack('Chưa có quyền vị trí. Bạn vẫn có thể kéo bản đồ để chọn địa chỉ.');
+        _locationSnack(
+          'Chưa có quyền vị trí. Bạn vẫn có thể kéo bản đồ để chọn địa chỉ.',
+        );
         return;
       }
 
@@ -208,6 +215,40 @@ class _BookingAddressMapPickerScreenState
     return '${point.latitude.toStringAsFixed(6)},${point.longitude.toStringAsFixed(6)}';
   }
 
+  Future<({AddressResolvedLocation? location, String? error})> _resolvePoint(
+    latlng.LatLng target,
+  ) async {
+    final response = await ApiService.resolveAddressPoint(
+      lat: target.latitude,
+      lng: target.longitude,
+    );
+    final parsed = ResolvePointResponse.fromRawJson(response.body);
+    final location = parsed.data;
+    if (response.statusCode < 200 ||
+        response.statusCode >= 300 ||
+        !parsed.success ||
+        location == null) {
+      return (
+        location: null,
+        error: _extractMessage(response.body, response.statusCode),
+      );
+    }
+
+    final matchesPin =
+        isValidMapCoordinate(location.lat, location.lng) &&
+        location.formattedAddress.trim().isNotEmpty &&
+        const latlng.Distance().as(
+              latlng.LengthUnit.Meter,
+              target,
+              latlng.LatLng(location.lat, location.lng),
+            ) <=
+            _maxAddressDistanceMeters;
+    if (!matchesPin) {
+      return (location: null, error: 'Không tìm thấy địa chỉ gần vị trí ghim.');
+    }
+    return (location: location, error: null);
+  }
+
   void _schedulePreviewResolve() {
     if (!mounted || !isValidMapPoint(_mapCenter)) return;
     ++_previewRequestId; // Invalidate in-flight results immediately on movement.
@@ -228,27 +269,12 @@ class _BookingAddressMapPickerScreenState
     });
 
     try {
-      final response = await ApiService.resolveAddressPoint(
-        lat: target.latitude,
-        lng: target.longitude,
-      );
+      final result = await _resolvePoint(target);
       if (!mounted || requestId != _previewRequestId) return;
-      final parsed = ResolvePointResponse.fromRawJson(response.body);
-      if (response.statusCode >= 200 &&
-          response.statusCode < 300 &&
-          parsed.success &&
-          parsed.data != null &&
-          isValidMapCoordinate(parsed.data!.lat, parsed.data!.lng)) {
-        setState(() {
-          _resolvedLocation = parsed.data;
-          _errorMessage = null;
-        });
-      } else {
-        setState(() {
-          _resolvedLocation = null;
-          _errorMessage = _extractMessage(response.body, response.statusCode);
-        });
-      }
+      setState(() {
+        _resolvedLocation = result.location;
+        _errorMessage = result.error;
+      });
     } catch (_) {
       if (!mounted || requestId != _previewRequestId) return;
       setState(() {
@@ -265,10 +291,7 @@ class _BookingAddressMapPickerScreenState
   Future<void> _confirmSelection() async {
     if (!mounted || _isResolving || !isValidMapPoint(_mapCenter)) return;
     final cachedLocation = _resolvedLocation;
-    if (cachedLocation != null &&
-        isValidMapCoordinate(cachedLocation.lat, cachedLocation.lng) &&
-        _coordinateKey(latlng.LatLng(cachedLocation.lat, cachedLocation.lng)) ==
-            _coordinateKey(_mapCenter)) {
+    if (cachedLocation != null) {
       Navigator.pop(context, cachedLocation);
       return;
     }
@@ -280,27 +303,22 @@ class _BookingAddressMapPickerScreenState
 
     final target = _mapCenter;
     try {
-      final response = await ApiService.resolveAddressPoint(
-        lat: target.latitude,
-        lng: target.longitude,
-      );
+      final result = await _resolvePoint(target);
       if (!mounted) return;
       if (_coordinateKey(target) != _coordinateKey(_mapCenter)) {
-        setState(() => _errorMessage = 'Vị trí đã thay đổi. Vui lòng chọn lại.');
+        setState(
+          () => _errorMessage = 'Vị trí đã thay đổi. Vui lòng chọn lại.',
+        );
         return;
       }
-      final parsed = ResolvePointResponse.fromRawJson(response.body);
-      if (response.statusCode >= 200 &&
-          response.statusCode < 300 &&
-          parsed.success &&
-          parsed.data != null &&
-          isValidMapCoordinate(parsed.data!.lat, parsed.data!.lng)) {
-        Navigator.pop(context, parsed.data);
+      final location = result.location;
+      if (location != null) {
+        Navigator.pop(context, location);
         return;
       }
 
       setState(() {
-        _errorMessage = _extractMessage(response.body, response.statusCode);
+        _errorMessage = result.error;
       });
     } catch (_) {
       if (!mounted) return;
@@ -320,10 +338,7 @@ class _BookingAddressMapPickerScreenState
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          widget.title,
-          style: TextStyle(color: Brand.navy),
-        ),
+        title: Text(widget.title, style: TextStyle(color: Brand.navy)),
         centerTitle: true,
         iconTheme: IconThemeData(color: Brand.navy),
       ),
@@ -348,8 +363,10 @@ class _BookingAddressMapPickerScreenState
                 flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
               ),
               onPositionChanged: (camera, hasGesture) {
-                if (!mounted || !isValidMapPoint(camera.center) ||
-                    !isValidMapZoom(camera.zoom)) return;
+                if (!mounted ||
+                    !isValidMapPoint(camera.center) ||
+                    !isValidMapZoom(camera.zoom))
+                  return;
                 if (hasGesture) ++_cameraRequestId;
                 final center = camera.center;
                 setState(() {
@@ -362,8 +379,7 @@ class _BookingAddressMapPickerScreenState
               },
             ),
             children: [
-              trackAsiaTileLayer(),
-              trackAsiaAttribution(),
+              const TrackAsiaBasemap(noticeTop: 68),
             ],
           ),
           IgnorePointer(

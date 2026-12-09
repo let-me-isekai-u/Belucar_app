@@ -1,6 +1,6 @@
 # Meta App Events cho Xe Đông Dương
 
-Tích hợp dùng SDK App Events chính thức của Meta. Android dùng `facebook-core` 19.0.1 và iOS dùng `FBSDKCoreKit` 19.0.0. Cả hai nền tảng dùng mã ứng dụng Android hoặc bundle ID iOS là `com.belucar.beluga`.
+Tích hợp dùng SDK App Events chính thức của Meta. Android dùng `facebook-core` 19.0.1 và iOS dùng `FBSDKCoreKit` 18.1.1 để tương thích với Swift 6.2 trong Xcode 26.0.1. Cả hai nền tảng dùng mã ứng dụng Android hoặc bundle ID iOS là `com.belucar.beluga`.
 
 ## Cấu hình bản build
 

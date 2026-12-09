@@ -501,6 +501,8 @@ class _HomeViewState extends State<HomeView> {
 
   Widget _buildMapHome(HomeProvider homeProvider) {
     return LayoutBuilder(builder: (context, constraints) {
+      final largeText = MediaQuery.textScalerOf(context).scale(16) > 24;
+      final wallet = _WalletPill(amount: homeProvider.wallet, onTap: _showDepositAmountDialog);
       return Stack(
         children: [
           Positioned.fill(
@@ -526,7 +528,10 @@ class _HomeViewState extends State<HomeView> {
                 interactionOptions: const InteractionOptions(flags: InteractiveFlag.all & ~InteractiveFlag.rotate),
               ),
               children: [
-                trackAsiaTileLayer(),
+                TrackAsiaBasemap(
+                  attributionTop: 64,
+                  noticeTop: MediaQuery.paddingOf(context).top + 94,
+                ),
                 if (_mapPinLocation != null && isValidMapPoint(_mapPinLocation!))
                   MarkerLayer(markers: [
                     // Pan/zoom selects a new coordinate; locate restores GPS.
@@ -543,7 +548,6 @@ class _HomeViewState extends State<HomeView> {
                       ),
                     ),
                   ]),
-                trackAsiaAttribution(),
               ],
             ),
           ),
@@ -553,9 +557,9 @@ class _HomeViewState extends State<HomeView> {
             right: 16,
             top: MediaQuery.of(context).padding.top + 10,
             child: Row(children: [
-              Expanded(child: _GreetingPill(homeProvider: homeProvider, onTap: () => homeProvider.selectTab(3))),
+              Expanded(flex: 2, child: _GreetingPill(homeProvider: homeProvider, onTap: () => homeProvider.selectTab(3))),
               const SizedBox(width: 10),
-              _WalletPill(amount: homeProvider.wallet, onTap: _showDepositAmountDialog),
+              if (largeText) Flexible(flex: 3, child: wallet) else wallet,
             ]),
           ),
           DraggableScrollableSheet(
@@ -700,9 +704,14 @@ class _WalletPill extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.account_balance_wallet_outlined, color: Brand.lane, size: 18),
                 const SizedBox(width: 8),
-                Text(
-                  amount == null ? 'Ví' : formatWalletAmount(amount!).replaceAll(' đ', 'đ'),
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      amount == null ? 'Ví' : formatWalletAmount(amount!).replaceAll(' đ', 'đ'),
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                    ),
+                  ),
                 ),
                 const SizedBox(width: 8),
                 // Gợi ý: chạm vào ví để nạp tiền.
@@ -745,6 +754,21 @@ class _HomeSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recent = context.watch<BookingModel>().recentPlaces.take(4).toList();
+    final stackedServices = MediaQuery.textScalerOf(context).scale(16) > 24;
+    final services = [
+      _ServiceTile(
+        title: 'Xe ghép', subtitle: 'Đón tận nhà',
+        icon: Icons.directions_car_filled_rounded, primary: true, onTap: onBookRide,
+      ),
+      _ServiceTile(
+        title: 'Limousine', subtitle: 'Ghế VIP',
+        icon: Icons.airport_shuttle_rounded, onTap: () => onCarrier('LIMOUSINE'),
+      ),
+      _ServiceTile(
+        title: 'Xe khách', subtitle: 'Đường dài',
+        icon: Icons.directions_bus_filled_rounded, onTap: () => onCarrier('COACH'),
+      ),
+    ];
     return ListView(
       controller: controller,
       padding: EdgeInsets.fromLTRB(16, 10, 16, 24 + MediaQuery.paddingOf(context).bottom),
@@ -758,58 +782,36 @@ class _HomeSheet extends StatelessWidget {
           child: InkWell(
             borderRadius: BorderRadius.circular(16),
             onTap: onBookRide,
-            child: SizedBox(
-              height: 56,
-              child: Row(children: [
-                const SizedBox(width: 16),
-                const DropoffDot(size: 13),
-                const SizedBox(width: 12),
-                const Expanded(child: Text('Bạn muốn đi đâu?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
-                  child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                    Icon(Icons.schedule_rounded, size: 15, color: Brand.navy),
-                    SizedBox(width: 4),
-                    Text('Hẹn giờ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.navy)),
-                  ]),
-                ),
-              ]),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 56),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(children: [
+                  const SizedBox(width: 16),
+                  const DropoffDot(size: 13),
+                  const SizedBox(width: 12),
+                  const Expanded(child: Text('Bạn muốn đi đâu?', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600))),
+                  Container(
+                    margin: const EdgeInsets.only(right: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(999)),
+                    child: const Row(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(Icons.schedule_rounded, size: 15, color: Brand.navy),
+                      SizedBox(width: 4),
+                      Text('Hẹn giờ', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Brand.navy)),
+                    ]),
+                  ),
+                ]),
+              ),
             ),
           ),
         ),
         const SizedBox(height: 14),
         // 3 dịch vụ chính
-        Row(children: [
-          Expanded(
-            child: _ServiceTile(
-              title: 'Xe ghép',
-              subtitle: 'Đón tận nhà',
-              icon: Icons.directions_car_filled_rounded,
-              primary: true,
-              onTap: onBookRide,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _ServiceTile(
-              title: 'Limousine',
-              subtitle: 'Ghế VIP',
-              icon: Icons.airport_shuttle_rounded,
-              onTap: () => onCarrier('LIMOUSINE'),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _ServiceTile(
-              title: 'Xe khách',
-              subtitle: 'Đường dài',
-              icon: Icons.directions_bus_filled_rounded,
-              onTap: () => onCarrier('COACH'),
-            ),
-          ),
-        ]),
+        if (stackedServices)
+          ...services.map((tile) => Padding(padding: const EdgeInsets.only(bottom: 8), child: tile))
+        else
+          Row(spacing: 10, children: [for (final tile in services) Expanded(child: tile)]),
         const SizedBox(height: 16),
         // Tiện ích: gộp trong một thẻ riêng cho gọn mắt
         Material(
@@ -918,7 +920,7 @@ class _QuickAction extends StatelessWidget {
           IconTile(icon, size: 48, radius: 16, bg: Brand.b50),
           const SizedBox(height: 6),
           Text(label,
-              maxLines: 1,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
@@ -937,6 +939,7 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final labelScaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.65);
     Widget item(int? index, IconData icon, IconData active, String label, VoidCallback onTap) {
       final selected = index != null && index == selectedIndex;
       return Expanded(
@@ -956,14 +959,19 @@ class _BottomNav extends StatelessWidget {
                 child: Icon(selected ? active : icon, color: selected ? Colors.white : Brand.inkMuted, size: 23),
               ),
               const SizedBox(height: 3),
-              Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                    color: selected ? Brand.navy : Brand.inkMuted,
-                  )),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: Text(label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    textScaler: labelScaler,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                      color: selected ? Brand.navy : Brand.inkMuted,
+                    )),
+              ),
             ]),
           ),
         ),

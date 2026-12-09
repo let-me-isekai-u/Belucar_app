@@ -3,7 +3,9 @@
 set -eu
 
 # Only generate missing framework dSYMs for archive/install style builds.
-if [ "${ACTION:-}" != "install" ] && [ -z "${ARCHIVE_PATH:-}" ]; then
+if [ "${ACTION:-}" != "install" ] &&
+   [ "${ACTION:-}" != "archive" ] &&
+   [ -z "${ARCHIVE_PATH:-}" ]; then
   exit 0
 fi
 

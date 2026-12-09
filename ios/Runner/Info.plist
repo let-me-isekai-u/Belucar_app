@@ -19,36 +19,33 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.2.2</string>
+	<string>1.2.4</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<key>FacebookAppID</key>
-	<string>$(META_APP_ID)</string>
-	<key>FacebookClientToken</key>
-	<string>$(META_CLIENT_TOKEN)</string>
-	<key>FacebookDisplayName</key>
-	<string>Xe Đông Dương</string>
-	<key>FacebookAutoLogAppEventsEnabled</key>
-	<false/>
-	<key>FacebookAdvertiserIDCollectionEnabled</key>
-	<false/>
 	<key>FBSDKAutoLogMetaDataEnabled</key>
 	<false/>
 	<key>FBSDKAutoLogProductImprovementEnabled</key>
 	<false/>
 	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
 	<true/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<false/>
+	<key>FacebookAppID</key>
+	<string>$(META_APP_ID)</string>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
+	<key>FacebookClientToken</key>
+	<string>$(META_CLIENT_TOKEN)</string>
+	<key>FacebookDisplayName</key>
+	<string>Xe Đông Dương</string>
 	<key>FirebaseAutomaticScreenReportingEnabled</key>
 	<false/>
 	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
 	<false/>
-	<!-- AppDelegate registers the install with SKAdNetwork. -->
 	<key>GOOGLE_ANALYTICS_REGISTRATION_WITH_AD_NETWORK_ENABLED</key>
 	<false/>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Cho phép Xe Đông Dương đo hiệu quả quảng cáo Facebook dẫn đến lượt cài đặt ứng dụng.</string>
 	<key>LSApplicationCategoryType</key>
 	<string></string>
 	<key>LSRequiresIPhoneOS</key>
@@ -57,6 +54,8 @@
 	<string>Ứng dụng cần vị trí để xác định vị trí hiện tại, hỗ trợ chọn điểm đón và điểm đến, và hiển thị thông tin bản đồ phù hợp khi sử dụng ứng dụng.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Ứng dụng cần vị trí để xác định vị trí hiện tại, hỗ trợ chọn điểm đón và điểm đến, và hiển thị thông tin bản đồ phù hợp khi sử dụng ứng dụng.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Cho phép Xe Đông Dương đo hiệu quả quảng cáo Facebook dẫn đến lượt cài đặt ứng dụng.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

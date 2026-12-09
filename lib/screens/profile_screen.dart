@@ -75,6 +75,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
       if (res.statusCode == 200) {
         final data = jsonDecode(res.body);
+        final rawReferralCode = data['referralCode'];
+        final referralCode = rawReferralCode is String
+            ? rawReferralCode.trim()
+            : '';
         await prefs.setString('fullName', data['fullName']?.toString() ?? '');
         await prefs.setString('phone', data['phone']?.toString() ?? '');
         setState(() {
@@ -83,7 +87,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           _phoneController.text = data['phone'] ?? '';
           _wallet = (data['wallet'] ?? 0.0).toDouble();
           _avatarUrl = data['avatarUrl'];
-          _referralCode = data['referralCode'];
+          _referralCode = referralCode.isEmpty ? null : referralCode;
           _loading = false;
         });
       } else {
@@ -107,6 +111,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   void _showError(String msg) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+  }
+
+  Future<void> _copyReferralCode(String code) async {
+    try {
+      await Clipboard.setData(ClipboardData(text: code));
+    } on PlatformException {
+      if (mounted) _showError('Không thể sao chép mã giới thiệu');
+      return;
+    }
+
+    if (!mounted) return;
+    HapticFeedback.selectionClick();
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Đã sao chép mã giới thiệu')));
   }
 
   void _openUpdateProfile() {
@@ -295,8 +314,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasReferral = _referralCode != null && _referralCode!.isNotEmpty;
-
     return AccountScaffold(
       appBar: AppBar(
         title: Text(
@@ -326,10 +343,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               _FadeSlideIn(index: 0, child: _buildHeroCard()),
               const SizedBox(height: 18),
-              _FadeSlideIn(
-                index: 1,
-                child: _buildInfoCard(hasReferral),
-              ),
+              _FadeSlideIn(index: 1, child: _buildInfoCard()),
               const SizedBox(height: 18),
               _FadeSlideIn(index: 2, child: _buildLogoutButton()),
             ],
@@ -498,8 +512,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   /// Một thẻ duy nhất, không có tiêu đề mục.
-  Widget _buildInfoCard(bool hasReferral) {
+  Widget _buildInfoCard() {
     final email = _emailController.text.trim();
+    final referralCode = _referralCode;
+    final copyReferralCode = referralCode == null
+        ? null
+        : () => _copyReferralCode(referralCode);
 
     final tiles = <Widget>[
       // Email: chỉ xem, không tương tác.
@@ -508,24 +526,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         title: 'Email',
         subtitle: email.isNotEmpty ? email : 'Chưa cập nhật',
       ),
-      if (hasReferral)
-        _InfoTile(
-          icon: Icons.card_giftcard_outlined,
-          title: 'Mã giới thiệu',
-          subtitle: _referralCode!,
-          trailing: const Icon(
-            Icons.copy_rounded,
-            size: 18,
-            color: Brand.inkMuted,
-          ),
-          onTap: () {
-            HapticFeedback.selectionClick();
-            Clipboard.setData(ClipboardData(text: _referralCode!));
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Đã copy mã giới thiệu')),
-            );
-          },
+      _InfoTile(
+        icon: Icons.card_giftcard_outlined,
+        title: 'Mã giới thiệu',
+        subtitle: referralCode ?? 'Chưa có mã giới thiệu',
+        trailing: IconButton.filledTonal(
+          tooltip: 'Sao chép mã giới thiệu',
+          onPressed: copyReferralCode,
+          icon: const Icon(Icons.copy_rounded, size: 18),
         ),
+        onTap: copyReferralCode,
+      ),
       _InfoTile(
         icon: Icons.attach_money_outlined,
         title: 'Lịch sử tài chính',
