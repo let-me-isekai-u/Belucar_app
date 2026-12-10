@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 
+import '../config/support_contact.dart';
 import '../services/api_service.dart';
 import '../utils/password_policy.dart';
 import 'account_ui.dart';
@@ -185,7 +186,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               ),
               const SizedBox(height: 18),
               const AccountInfoBanner(
-                text: 'Mã có hiệu lực 3 phút. Không còn dùng số đã đăng ký? Gọi 0964 986 902 để được hỗ trợ.',
+                text: 'Mã có hiệu lực 3 phút. Không còn dùng số đã đăng ký? Gọi $supportPhone để được hỗ trợ.',
               ),
               const SizedBox(height: 18),
               AccountSectionCard(

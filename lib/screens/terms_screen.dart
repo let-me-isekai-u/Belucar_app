@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config/support_contact.dart';
 import 'account_ui.dart';
 import '../ui/ui.dart';
 
@@ -34,7 +35,7 @@ Belucar có quyền điều chỉnh hoặc tạm ngừng dịch vụ mà không 
 Các thay đổi về điều khoản sẽ được thông báo trong ứng dụng; việc tiếp tục sử dụng được xem là đồng ý với các thay đổi đó.
 
 7. Hỗ trợ
-Số điện thoại: 0878 861 324
+Số điện thoại: $supportPhone
 Email: hotro@datxedongduong.com
 ''';
 

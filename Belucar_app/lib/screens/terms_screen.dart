@@ -54,7 +54,7 @@ Các thay đổi về điều khoản sẽ được thông báo trong ứng dụ
 
 7. Hỗ trợ
 Mọi thắc mắc hoặc cần hỗ trợ, vui lòng liên hệ: 
-Số điện thoại: 0878 861 324
+Số điện thoại: 0379550130
 Email: beluga.fintech@gmail.com
                   """,
                   style: TextStyle(fontSize: 16, height: 1.5),

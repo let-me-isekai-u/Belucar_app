@@ -40,7 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   //hàm mở Zalo
   Future<void> _openZalo() async {
-    final Uri zaloUrl = Uri.parse('https://zalo.me/0823416820');
+    final Uri zaloUrl = Uri.parse('https://zalo.me/0379550130');
     if (await canLaunchUrl(zaloUrl)) {
       await launchUrl(zaloUrl, mode: LaunchMode.externalApplication);
     } else {
@@ -161,10 +161,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: const Icon(Icons.phone, color: Colors.green),
                 ),
                 title: "Gọi điện hỗ trợ",
-                subtitle: "08 2341 6820",
+                subtitle: "0379550130",
                 onTap: () async {
                   Navigator.pop(context);
-                  final uri = Uri.parse('tel:0823416820');
+                  final uri = Uri.parse('tel:0379550130');
                   if (await canLaunchUrl(uri)) {
                     await launchUrl(uri,
                         mode: LaunchMode.externalApplication);
