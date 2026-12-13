@@ -1,3 +1,5 @@
+import 'ride_cancellation_reason.dart';
+
 /// Dùng cho:
 ///API 14: Chuyến đang diễn ra
 ///API 15: Lịch sử chuyến đi
@@ -16,6 +18,7 @@ class TripItemModel {
   final String toAddress;
   final double price;
   final int status;
+  final String? cancellationReason;
 
   TripItemModel({
     required this.rideId,
@@ -31,7 +34,11 @@ class TripItemModel {
     required this.toAddress,
     required this.price,
     required this.status,
+    this.cancellationReason,
   });
+
+  String? get cancellationReasonLabel =>
+      rideCancellationReasonLabel(status, cancellationReason);
 
   factory TripItemModel.fromJson(Map<String, dynamic> json) {
     return TripItemModel(
@@ -48,6 +55,7 @@ class TripItemModel {
       toAddress: json['toAddress'],
       price: (json['price'] as num).toDouble(),
       status: json['status'],
+      cancellationReason: json['cancellationReason']?.toString(),
     );
   }
 }

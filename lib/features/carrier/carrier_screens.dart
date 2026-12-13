@@ -12,6 +12,8 @@ import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'package:provider/provider.dart';
+import '../../providers/booking_controls.dart';
 import '../../config/map_config.dart';
 import '../../ui/ui.dart';
 import '../../widgets/checkout_totals.dart';
@@ -839,6 +841,8 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
     final availableSeats = _quote?['availableSeats'] as int?;
     final enoughSeats = availableSeats == null || availableSeats >= _pax;
     final payable = (_voucher?['payable'] as num?) ?? fare;
+    final controls = context.watch<BookingControls?>();
+    final paused = controls?.carrierOpen('${_run!['vehicleCategory']}') == false;
     final bookingLabel = _voucher?['payable'] == 0 ? 'Xác nhận vé 0đ' : 'Đặt vé & thanh toán';
     return Scaffold(
       appBar: AppBar(title: const Text('Xác nhận đặt vé')),
@@ -870,11 +874,12 @@ class _CarrierCheckoutScreenState extends State<CarrierCheckoutScreen> {
                       ],
                     ),
                   ),
+                if (paused) InfoBanner(controls!.pauseMessage, tone: Tone.warning),
                 PrimaryCta(
                   label: _busy ? 'Đang đặt...' : bookingLabel,
                   trailing: payable == null ? null : _vnd(payable),
                   loading: _busy,
-                  onPressed: _quote == null || _checkingVoucher || !enoughSeats ? null : _book,
+                  onPressed: paused || _quote == null || _checkingVoucher || !enoughSeats ? null : _book,
                 ),
               ],
             ),

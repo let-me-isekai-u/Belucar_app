@@ -15,6 +15,9 @@ import '../models/booking_model.dart';
 import '../models/deposit_model.dart';
 import '../models/location_models.dart';
 import '../providers/home_provider.dart';
+import '../providers/booking_controls.dart';
+import '../widgets/home_notice.dart';
+import '../widgets/client_usage_consent.dart';
 import '../ui/ui.dart';
 import '../utils/currency_format.dart';
 import 'activity_screen.dart';
@@ -254,7 +257,22 @@ class _HomeViewState extends State<HomeView> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: color));
   }
 
+  void _selectTab(int index) {
+    final controls = context.read<BookingControls>();
+    if (index == 0) unawaited(controls.refresh());
+    if (index == 1 && !controls.anyRideOpen) {
+      _snack(controls.pauseMessage);
+      return;
+    }
+    _homeProvider.selectTab(index);
+  }
+
   void _openCarrier(String category) {
+    final controls = context.read<BookingControls>();
+    if (!controls.carrierOpen(category)) {
+      _snack(controls.pauseMessage);
+      return;
+    }
     Navigator.push(context, MaterialPageRoute(builder: (_) => CarrierSearchScreen(
       category: category,
       onTickets: () {
@@ -470,6 +488,7 @@ class _HomeViewState extends State<HomeView> {
   Widget build(BuildContext context) {
     return Consumer<HomeProvider>(
       builder: (context, homeProvider, child) {
+        final notice = context.watch<BookingControls>().notice;
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.dark,
           child: Scaffold(
@@ -478,7 +497,16 @@ class _HomeViewState extends State<HomeView> {
             body: IndexedStack(
               index: homeProvider.selectedIndex,
               children: [
-                _buildMapHome(homeProvider),
+                Column(children: [
+                  HomeNotice(text: notice),
+                  Expanded(
+                    child: MediaQuery.removePadding(
+                      context: context,
+                      removeTop: notice.isNotEmpty,
+                      child: _buildMapHome(homeProvider),
+                    ),
+                  ),
+                ]),
                 Booking1Screen(onRideBooked: _handleRideBooked, onTickets: _openTickets),
                 ActivityScreen(key: _activityScreenKey),
                 const ProfileScreen(),
@@ -490,7 +518,7 @@ class _HomeViewState extends State<HomeView> {
             ),
             bottomNavigationBar: _BottomNav(
               selectedIndex: homeProvider.selectedIndex,
-              onSelect: homeProvider.selectTab,
+              onSelect: _selectTab,
               onTickets: _openTickets,
             ),
           ),
@@ -576,7 +604,7 @@ class _HomeViewState extends State<HomeView> {
                     padding: EdgeInsets.zero,
                     child: _HomeSheet(
                       controller: scrollController,
-                      onBookRide: () => homeProvider.selectTab(1),
+                      onBookRide: () => _selectTab(1),
                       onCarrier: _openCarrier,
                       onDeposit: _showDepositAmountDialog,
                       onTickets: _openTickets,
@@ -584,7 +612,7 @@ class _HomeViewState extends State<HomeView> {
                       onActivity: () => homeProvider.selectTab(2),
                       onRecentPlace: (place) {
                         context.read<BookingModel>().applySavedPlace(place, isPickup: false);
-                        homeProvider.selectTab(1);
+                        _selectTab(1);
                       },
                     ),
                   ),
@@ -754,18 +782,19 @@ class _HomeSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final recent = context.watch<BookingModel>().recentPlaces.take(4).toList();
+    final controls = context.watch<BookingControls>();
     final stackedServices = MediaQuery.textScalerOf(context).scale(16) > 24;
     final services = [
       _ServiceTile(
-        title: 'Xe ghép', subtitle: 'Đón tận nhà',
+        title: 'Xe ghép', subtitle: controls.anyRideOpen ? 'Đón tận nhà' : 'Tạm dừng',
         icon: Icons.directions_car_filled_rounded, primary: true, onTap: onBookRide,
       ),
       _ServiceTile(
-        title: 'Limousine', subtitle: 'Ghế VIP',
+        title: 'Limousine', subtitle: controls.carrierOpen('LIMOUSINE') ? 'Ghế VIP' : 'Tạm dừng',
         icon: Icons.airport_shuttle_rounded, onTap: () => onCarrier('LIMOUSINE'),
       ),
       _ServiceTile(
-        title: 'Xe khách', subtitle: 'Đường dài',
+        title: 'Xe khách', subtitle: controls.carrierOpen('COACH') ? 'Đường dài' : 'Tạm dừng',
         icon: Icons.directions_bus_filled_rounded, onTap: () => onCarrier('COACH'),
       ),
     ];
@@ -813,6 +842,7 @@ class _HomeSheet extends StatelessWidget {
         else
           Row(spacing: 10, children: [for (final tile in services) Expanded(child: tile)]),
         const SizedBox(height: 16),
+        const ClientUsagePrompt(),
         // Tiện ích: gộp trong một thẻ riêng cho gọn mắt
         Material(
           color: Colors.white,

@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import 'package:provider/provider.dart';
+import 'providers/booking_controls.dart';
 import 'screens/beluca_home_screen.dart';
 import 'app_theme.dart';
 import 'screens/login_screen.dart';
@@ -38,7 +40,10 @@ void main() async {
           },
         )
       : null;
-  runApp(BelucarApp(analyticsObserver: analyticsObserver));
+  runApp(ChangeNotifierProvider(
+    create: (_) => BookingControls()..start(),
+    child: BelucarApp(analyticsObserver: analyticsObserver),
+  ));
 }
 
 final _navigatorKey = GlobalKey<NavigatorState>();

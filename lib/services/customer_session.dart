@@ -18,6 +18,9 @@ class CustomerSession {
   static int _generation = 0;
   static final Set<String> _retiredAccess = {};
   static void Function()? onExpired;
+  // No token or account data on this asynchronous signal.
+  static final _renewed = StreamController<void>.broadcast();
+  static Stream<void> get renewed => _renewed.stream;
 
   static Future<T> _write<T>(Future<T> Function() action) {
     final result = _writes.then((_) => action());
@@ -160,6 +163,7 @@ class CustomerSession {
       }
       if (generation != _generation) throw const SessionUnavailable();
       _retiredAccess.add(access);
+      _renewed.add(null);
       return nextAccess;
     });
   }

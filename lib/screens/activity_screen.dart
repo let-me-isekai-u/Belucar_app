@@ -456,6 +456,10 @@ class ActivityScreenState extends State<ActivityScreen>
                   ),
                 ],
               ),
+              if (trip.cancellationReasonLabel case final reason?) ...[
+                const SizedBox(height: 8),
+                Text('Lý do hủy: $reason', style: const TextStyle(color: Brand.inkMuted)),
+              ],
             ],
           ),
         ),

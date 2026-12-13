@@ -8,6 +8,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../models/booking_model.dart';
+import '../../providers/booking_controls.dart';
 import '../../services/api_service.dart';
 import '../../widgets/trip_insurance_option.dart';
 import '../../widgets/checkout_totals.dart';
@@ -210,6 +211,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
     BookingRideTypeOption option,
   ) {
     final isSelected = model.selectedRideType == option.value;
+    final paused = context.watch<BookingControls?>()?.rideOpen(option.value) == false;
 
     return Expanded(
       child: Semantics(
@@ -230,7 +232,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: BorderRadius.circular(16),
-              onTap: () => model.setSelectedRideType(option.value),
+              onTap: paused ? null : () => model.setSelectedRideType(option.value),
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
                 child: Column(
@@ -243,7 +245,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      option.label,
+                      paused ? '${option.label} · Tạm dừng' : option.label,
                       maxLines: 2,
                       textAlign: TextAlign.center,
                       overflow: TextOverflow.ellipsis,
@@ -992,6 +994,8 @@ class _Booking2ScreenState extends State<Booking2Screen> {
   @override
   Widget build(BuildContext context) {
     final model = context.watch<BookingModel>();
+    final controls = context.watch<BookingControls?>();
+    final paused = controls?.rideOpen(model.selectedRideType) == false;
     final showQuantityField = model.showQuantityField;
     final voucher = _selectedVoucher(model);
     final payable = (voucher?['payable'] as num?) ?? model.tripPrice;
@@ -1028,6 +1032,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                 _buildAddressSummaryCard(model),
                 const SizedBox(height: 12),
                 _buildTripSection(context, model),
+                if (paused) InfoBanner(controls!.pauseMessage, tone: Tone.warning),
                 const SizedBox(height: 12),
                 _buildRiderContactSection(context),
                 const SizedBox(height: 12),
@@ -1088,7 +1093,7 @@ class _Booking2ScreenState extends State<Booking2Screen> {
                     boxShadow: isBusy ? null : Brand.ctaShadow,
                   ),
                   child: ElevatedButton(
-                    onPressed: isBusy ? null : () => _handleCreateRide(model),
+                    onPressed: isBusy || paused ? null : () => _handleCreateRide(model),
                     style: ElevatedButton.styleFrom(
                       minimumSize: const Size(double.infinity, 54),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

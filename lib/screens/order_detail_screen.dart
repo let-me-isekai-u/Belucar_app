@@ -234,6 +234,10 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               const BookingIllustration(width: 104),
             ],
           ),
+          if (trip.cancellationReasonLabel case final reason?) ...[
+            const SizedBox(height: 12),
+            Text('Lý do hủy: $reason', style: const TextStyle(color: Brand.inkMuted)),
+          ],
           if (inProgress) ...[
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 14),

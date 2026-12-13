@@ -1,3 +1,5 @@
+import 'ride_cancellation_reason.dart';
+
 class TripDetailModel {
   final int id;
   final String code;
@@ -24,6 +26,7 @@ class TripDetailModel {
   final double surcharge;
 
   final int status;
+  final String? cancellationReason;
 
   final String? note;
   final String? customerPhone;
@@ -54,6 +57,7 @@ class TripDetailModel {
     required this.discount,
     required this.surcharge,
     required this.status,
+    this.cancellationReason,
     this.note,
     this.customerPhone,
     required this.pickupTime,
@@ -63,6 +67,9 @@ class TripDetailModel {
     this.phoneNumber,
     required this.paymentMethod,
   });
+
+  String? get cancellationReasonLabel =>
+      rideCancellationReasonLabel(status, cancellationReason);
 
   factory TripDetailModel.fromJson(Map<String, dynamic> json) {
     // quantity có thể BE chưa trả về ở một số case => default 1 để khỏi crash
@@ -91,6 +98,7 @@ class TripDetailModel {
       surcharge: (json['surcharge'] as num).toDouble(),
 
       status: (json['status'] as num).toInt(),
+      cancellationReason: json['cancellationReason']?.toString(),
       note: json['note']?.toString(),
       customerPhone: json['customerPhone']?.toString().trim(),
       pickupTime: DateTime.parse(json['pickupTime']),

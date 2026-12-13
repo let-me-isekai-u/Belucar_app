@@ -1,13 +1,17 @@
-import '../services/customer_session.dart';
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../config/support_contact.dart';
 import '../services/api_service.dart';
+import '../services/client_usage.dart';
+import '../services/customer_session.dart';
+import '../widgets/client_usage_consent.dart';
 import '../utils/currency_format.dart';
 import 'account_ui.dart';
 import 'change_password_screen.dart';
@@ -163,6 +167,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         break;
       case _SettingsAction.changePassword:
         _openChangePassword();
+        break;
+      case _SettingsAction.privacy:
+        showUsageConsent(context);
         break;
       case _SettingsAction.deleteAccount:
         _showDeleteConfirmation(context);
@@ -661,6 +668,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               if (!mounted) return;
 
               if (res.statusCode == 200) {
+                unawaited(this.context.read<ClientUsage?>()?.forget());
                 await CustomerSession.clear();
                 if (!mounted) return;
                 messenger.showSnackBar(
@@ -780,7 +788,7 @@ class _FadeSlideIn extends StatelessWidget {
 // Settings gear + animated dropdown menu
 // =============================================================================
 
-enum _SettingsAction { editProfile, changePassword, deleteAccount }
+enum _SettingsAction { editProfile, changePassword, privacy, deleteAccount }
 
 class _SettingsGearButton extends StatefulWidget {
   const _SettingsGearButton({required this.onSelected});
@@ -887,6 +895,11 @@ class _SettingsMenuPageState extends State<_SettingsMenuPage> {
       icon: Icons.lock_outline_rounded,
       label: 'Đổi mật khẩu',
       action: _SettingsAction.changePassword,
+    ),
+    _MenuEntry(
+      icon: Icons.privacy_tip_outlined,
+      label: 'Quyền riêng tư',
+      action: _SettingsAction.privacy,
     ),
     _MenuEntry(
       icon: Icons.delete_outline_rounded,
@@ -1032,12 +1045,17 @@ class _SettingsMenuPageState extends State<_SettingsMenuPage> {
                         borderRadius: BorderRadius.circular(18),
                         side: const BorderSide(color: Brand.line),
                       ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: rows,
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: (media.size.height - widget.anchor.bottom - media.padding.bottom - 12).clamp(0.0, double.infinity).toDouble(),
+                        ),
+                        child: SingleChildScrollView(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: rows,
+                          ),
                         ),
                       ),
                     ),
