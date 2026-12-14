@@ -17,7 +17,6 @@ import '../models/location_models.dart';
 import '../providers/home_provider.dart';
 import '../providers/booking_controls.dart';
 import '../widgets/home_notice.dart';
-import '../widgets/client_usage_consent.dart';
 import '../ui/ui.dart';
 import '../utils/currency_format.dart';
 import 'activity_screen.dart';
@@ -842,7 +841,6 @@ class _HomeSheet extends StatelessWidget {
         else
           Row(spacing: 10, children: [for (final tile in services) Expanded(child: tile)]),
         const SizedBox(height: 16),
-        const ClientUsagePrompt(),
         // Tiện ích: gộp trong một thẻ riêng cho gọn mắt
         Material(
           color: Colors.white,

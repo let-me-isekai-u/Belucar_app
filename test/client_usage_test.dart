@@ -4,9 +4,7 @@ import 'dart:convert';
 import 'package:belucar_app/services/client_usage.dart';
 import 'package:belucar_app/config/api_config.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
-import 'package:belucar_app/widgets/client_usage_consent.dart';
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -155,33 +153,32 @@ void main() {
     },
   );
 
+  test('preserves a denial saved by older versions', () async {
+    token = jwt(18);
+    final key = 'client_usage_v1:$apiOrigin:BelugaCar:18';
+    SharedPreferences.setMockInitialValues({key: false});
+
+    await usage.sync();
+    now = now.add(const Duration(hours: 1));
+    await usage.sync();
+    expect(reads, 0);
+    expect(requests, isEmpty);
+
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getBool(key), false);
+    await usage.forget();
+    expect(prefs.containsKey(key), false);
+  });
+
   test(
-    'requires opt-in per account before native reads, stops on withdrawal',
+    'does not report for a different account in the same home session',
     () async {
+      await usage.sync();
       token = jwt(18);
-      await usage.sync();
-      expect(usage.needsChoice, isTrue);
-      expect(reads, 0);
-      expect(requests, isEmpty);
-      await usage.choose(false);
-      expect(usage.needsChoice, isFalse);
-      await usage.sync();
-      expect(reads, 0);
-      await usage.choose(true);
-      await Future<void>.delayed(Duration.zero);
-      expect(requests.length, 1);
-      await usage.choose(false);
-      now = now.add(const Duration(hours: 1));
+      now = now.add(const Duration(minutes: 30));
       await usage.sync();
       expect(reads, 1);
-      expect(requests.length, 1);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.getBool('client_usage_v1:$apiOrigin:BelugaCar:18'), false);
-      await usage.forget();
-      expect(
-        prefs.containsKey('client_usage_v1:$apiOrigin:BelugaCar:18'),
-        false,
-      );
+      expect(requests, hasLength(1));
     },
   );
 
@@ -193,21 +190,25 @@ void main() {
     expect(requests.length, 1);
   });
 
-  test('restored home syncs on foreground, suspending in background', () async {
-    TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
-      AppLifecycleState.resumed,
-    );
-    usage.start();
-    await Future<void>.delayed(Duration.zero);
-    expect(requests.length, 1);
-    usage.didChangeAppLifecycleState(AppLifecycleState.paused);
-    now = now.add(const Duration(minutes: 30));
-    await usage.sync();
-    expect(requests.length, 1);
-    usage.didChangeAppLifecycleState(AppLifecycleState.resumed);
-    await Future<void>.delayed(Duration.zero);
-    expect(requests.length, 2);
-  });
+  test(
+    'restored home sends by default on foreground without a saved preference',
+    () async {
+      TestWidgetsFlutterBinding.instance.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      );
+      SharedPreferences.setMockInitialValues({});
+      usage.start();
+      await Future<void>.delayed(Duration.zero);
+      expect(requests.length, 1);
+      usage.didChangeAppLifecycleState(AppLifecycleState.paused);
+      now = now.add(const Duration(minutes: 30));
+      await usage.sync();
+      expect(requests.length, 1);
+      usage.didChangeAppLifecycleState(AppLifecycleState.resumed);
+      await Future<void>.delayed(Duration.zero);
+      expect(requests.length, 2);
+    },
+  );
 
   test(
     'a normal refresh after 401 recovers immediately, later rotations are throttled',
@@ -228,28 +229,6 @@ void main() {
       renewals.add(null);
       await Future<void>.delayed(Duration.zero);
       expect(requests.length, 2);
-    },
-  );
-
-  testWidgets(
-    'can decline without interrupting home or reading device details',
-    (tester) async {
-      token = jwt(21);
-      await tester.runAsync(() => usage.sync());
-      await tester.pumpWidget(
-        ChangeNotifierProvider.value(
-          value: usage,
-          child: const MaterialApp(home: Scaffold(body: ClientUsagePrompt())),
-        ),
-      );
-      await tester.tap(find.byType(ListTile));
-      await tester.pumpAndSettle();
-      expect(find.text('Đồng ý'), findsOneWidget);
-      await tester.tap(find.text('Từ chối'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ListTile), findsNothing);
-      expect(reads, 0);
-      expect(requests, isEmpty);
     },
   );
 }

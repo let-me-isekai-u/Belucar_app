@@ -11,7 +11,6 @@ import '../config/support_contact.dart';
 import '../services/api_service.dart';
 import '../services/client_usage.dart';
 import '../services/customer_session.dart';
-import '../widgets/client_usage_consent.dart';
 import '../utils/currency_format.dart';
 import 'account_ui.dart';
 import 'change_password_screen.dart';
@@ -167,9 +166,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         break;
       case _SettingsAction.changePassword:
         _openChangePassword();
-        break;
-      case _SettingsAction.privacy:
-        showUsageConsent(context);
         break;
       case _SettingsAction.deleteAccount:
         _showDeleteConfirmation(context);
@@ -788,7 +784,7 @@ class _FadeSlideIn extends StatelessWidget {
 // Settings gear + animated dropdown menu
 // =============================================================================
 
-enum _SettingsAction { editProfile, changePassword, privacy, deleteAccount }
+enum _SettingsAction { editProfile, changePassword, deleteAccount }
 
 class _SettingsGearButton extends StatefulWidget {
   const _SettingsGearButton({required this.onSelected});
@@ -895,11 +891,6 @@ class _SettingsMenuPageState extends State<_SettingsMenuPage> {
       icon: Icons.lock_outline_rounded,
       label: 'Đổi mật khẩu',
       action: _SettingsAction.changePassword,
-    ),
-    _MenuEntry(
-      icon: Icons.privacy_tip_outlined,
-      label: 'Quyền riêng tư',
-      action: _SettingsAction.privacy,
     ),
     _MenuEntry(
       icon: Icons.delete_outline_rounded,

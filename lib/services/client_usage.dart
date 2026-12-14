@@ -36,16 +36,12 @@ class ClientUsage extends ChangeNotifier with WidgetsBindingObserver {
   bool _unauthorized = false;
   Timer? _timer;
   String? _key;
-  bool? _choice;
+  bool _optedOut = false;
   bool _busy = false;
   bool _active = true;
   bool _disposed = false;
   DateTime? _lastAttempt;
   String? _lastBody;
-
-  bool get needsChoice => _key != null && _choice == null;
-  bool get enabled => _choice == true;
-  bool get ready => _key != null;
 
   // Local preference only. The API independently authenticates the bearer.
   static String? _preferenceKey(String token) {
@@ -72,7 +68,7 @@ class ClientUsage extends ChangeNotifier with WidgetsBindingObserver {
   void start() {
     WidgetsBinding.instance.addObserver(this);
     _subscription = _renewals.listen((_) {
-      if (!enabled || !_active || _disposed) return;
+      if (_optedOut || !_active || _disposed) return;
       if (_busy) {
         _pendingRenewal = true;
       } else {
@@ -93,30 +89,10 @@ class ClientUsage extends ChangeNotifier with WidgetsBindingObserver {
     _timer = Timer.periodic(_interval, (_) => unawaited(sync()));
   }
 
-  Future<bool> choose(bool allow) async {
-    final key = _key;
-    if (key == null || _disposed) return false;
-    // Disable immediately, even if the local preference write fails.
-    _choice = false;
-    notifyListeners();
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!await prefs.setBool(key, allow) || _disposed || key != _key) {
-        return false;
-      }
-      _choice = allow;
-      notifyListeners();
-      if (allow) unawaited(sync());
-      return true;
-    } catch (_) {
-      return false;
-    }
-  }
-
   Future<void> forget() async {
     final key = _key;
     _key = null;
-    _choice = false;
+    _optedOut = true;
     _active = false;
     _timer?.cancel();
     if (key == null) return;
@@ -128,7 +104,7 @@ class ClientUsage extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   Future<void> sync({bool renewed = false}) async {
-    if (_busy || _disposed || !_active || _choice == false) return;
+    if (_busy || _disposed || !_active || _optedOut) return;
     _busy = true;
     try {
       final token = await _access();
@@ -139,14 +115,14 @@ class ClientUsage extends ChangeNotifier with WidgetsBindingObserver {
         final prefs = await SharedPreferences.getInstance();
         if (_disposed || !_active) return;
         _key = key;
-        _choice = prefs.getBool(key);
-        notifyListeners();
+        // A saved denial from an older app remains effective after upgrading.
+        _optedOut = prefs.getBool(key) == false;
       }
-      if (!enabled) return;
+      if (_optedOut) return;
       final values = await _channel
           .invokeMapMethod<String, dynamic>('read')
           .timeout(const Duration(seconds: 2));
-      if (values == null || _disposed || !_active || !enabled || key != _key) {
+      if (values == null || _disposed || !_active || _optedOut || key != _key) {
         return;
       }
       final body = jsonEncode({
@@ -193,7 +169,7 @@ class ClientUsage extends ChangeNotifier with WidgetsBindingObserver {
       _busy = false;
       if (_pendingRenewal) {
         _pendingRenewal = false;
-        if (_unauthorized) unawaited(sync(renewed: true));
+        if (_unauthorized || _key == null) unawaited(sync(renewed: true));
       }
     }
   }
