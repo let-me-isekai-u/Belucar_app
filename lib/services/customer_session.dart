@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../config/api_config.dart';
+import 'security_installation.dart';
 
 class SessionUnavailable implements Exception {
   const SessionUnavailable();
@@ -192,6 +193,8 @@ class CustomerHttpClient extends http.BaseClient {
 
   @override
   Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final generation = CustomerSession._generation;
+    await SecurityInstallation.attach(request);
     final authorization =
         request.headers['Authorization'] ?? request.headers['authorization'];
     final origin = Uri.parse(apiOrigin);
@@ -200,7 +203,6 @@ class CustomerHttpClient extends http.BaseClient {
         !authorization.startsWith('Bearer ')) {
       return _sendOnce(request);
     }
-    final generation = CustomerSession._generation;
     try {
       var token = await CustomerSession.accessToken(
         supplied: authorization.substring(7),

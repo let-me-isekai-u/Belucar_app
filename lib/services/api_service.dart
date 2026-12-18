@@ -7,6 +7,7 @@ import 'dart:math';
 import '../config/api_config.dart';
 import 'package:http/http.dart' as http;
 import 'customer_session.dart';
+import 'security_installation.dart';
 
 import '../models/deposit_model.dart';
 import '../models/location_models.dart';
@@ -219,6 +220,7 @@ class ApiService {
         );
       }
 
+      await SecurityInstallation.attach(request);
       return await request
           .send()
           .then(http.Response.fromStream)

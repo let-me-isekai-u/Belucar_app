@@ -39,6 +39,10 @@ Khi bạn mở ứng dụng với phiên đăng nhập, ứng dụng gửi loạ
 
 Dữ liệu theo ngày được lưu tối đa 365 ngày. Hồ sơ thiết bị được xóa sau 365 ngày không hoạt động hoặc khi bạn xóa tài khoản.
 
+Khi bạn đăng ký, xác thực, đặt hoặc hủy chuyến hay sử dụng mã ưu đãi, hệ thống có thể ghi địa chỉ IP, thời điểm, thao tác, kết quả, tài khoản liên quan và dấu hiệu từ mã ngẫu nhiên của bản cài đặt. Mã này được giữ khi đăng xuất và không lấy từ số định danh phần cứng. Nhật ký bảo mật được lưu mặc định 90 ngày. Trên trang quản trị, chỉ quản trị viên cấp cao nhất (Super admin) được xem và cấu hình tính năng truy vết này.
+
+Hệ thống đối chiếu hoạt động giữa các tài khoản để phát hiện đơn ảo, yêu cầu lặp lại hoặc dấu hiệu chiếm đoạt tài khoản. Các thao tác bất thường có thể bị giới hạn tạm thời. Việc dùng chung IP không phải là căn cứ duy nhất để chặn. Bạn có thể đề nghị xem xét lại qua địa chỉ email hỗ trợ ở mục 8.
+
 8. Hỗ trợ
 Số điện thoại: $supportPhone
 Email: hotro@datxedongduong.com
